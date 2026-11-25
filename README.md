@@ -28,6 +28,7 @@ athenee_hf_pflio/
 │   │   └── sp500_analysis.ipynb                  # S&P 500 benchmark statistical & regime analysis
 │   │
 │   ├── group_fund_analysis/                      # Thematic & multi-fund group comparisons
+│   │   ├── cfd_arbitrage/                        # CFD & FX Swap Arbitrage comparison (H3IM vs. North Fork Fund)
 │   │   ├── coban_analysis/                       # Coban pods & multi-manager shortlist + pitch decks
 │   │   ├── qlumina_analysis/                     # Qlumina multi-pod analysis, fee restructuring & allocation
 │   │   ├── wizard_comparison/                    # Wizard Quant Onshore vs. Offshore comparison
