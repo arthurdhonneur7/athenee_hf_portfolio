@@ -3,7 +3,7 @@
 ## Non UCITS
 
 - H3IM ( waiting to know NAV questions )
-- Qlumina ( ~3 strategies )
+- Qlumina ( ~4 strategies )
 - Eltican |
 - Counterpoint 
 - Zavara Tech |
@@ -13,7 +13,7 @@
 - ??? Tian ??? (Crypto global macro guy)
 - Swap Arbitrage guy
 - SAM Capital
-- ??? SCM ???
+- SCM
 
 ## Too expensive but would love to invest
 
