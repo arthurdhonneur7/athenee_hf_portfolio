@@ -1,0 +1,22 @@
+- Tidan Capital
+- Brummer Multi Strat
+- Palinuro
+- Aravali
+- R_Squared
+- Fasanara
+- SG Teton
+- Noventa Capital
+- Jim funds
+- QIO
+- 26 Miles
+- Enko capital
+- Vigama
+- Adar1
+- boothbay
+- four world
+- grasshoper
+- hypernova
+- h3im
+- wizard quant offshore
+- Dayoim
+- Falcon

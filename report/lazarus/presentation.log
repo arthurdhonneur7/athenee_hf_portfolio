@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2026.7.4)  26 NOV 2026 12:49
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2026.7.4)  1 DEC 2026 11:49
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -574,27 +574,27 @@ Underfull \hbox (badness 10000) in paragraph at lines 36--37
 
 (/Users/arthurdhonneur/Library/TinyTeX/texmf-dist/tex/latex/microtype/mt-cmr.cfg)
 Overfull \hbox (1.39542pt too wide) in paragraph at lines 54--54
- []|\OT1/phv/m/n/10.95 (-20) 53.1%| 
+ []|\OT1/phv/m/n/10.95 (-20) 38.5%| 
  []
 
 
 Overfull \hbox (1.39542pt too wide) in paragraph at lines 54--54
- []|\OT1/phv/m/n/10.95 (-20) 37.7%| 
+ []|\OT1/phv/m/n/10.95 (-20) 22.0%| 
  []
 
 
 Overfull \hbox (1.39542pt too wide) in paragraph at lines 54--54
- []|\OT1/phv/m/n/10.95 (-20) 37.7%| 
+ []|\OT1/phv/m/n/10.95 (-20) 23.6%| 
  []
 
 
 Overfull \hbox (1.39542pt too wide) in paragraph at lines 54--54
- []|\OT1/phv/m/n/10.95 (-20) 39.6%| 
+ []|\OT1/phv/m/n/10.95 (-20) 23.7%| 
  []
 
 
 Overfull \hbox (1.39542pt too wide) in paragraph at lines 54--54
- []|\OT1/phv/m/n/10.95 (-20) 38.1%| 
+ []|\OT1/phv/m/n/10.95 (-20) 28.2%| 
  []
 
 <combined_growth_worst20_sp500.pdf, id=7, 1578.41881pt x 638.96945pt>
@@ -611,362 +611,318 @@ Package pdftex.def Info: combined_growth_worst20_sp500.pdf  used on input line 7
 [2
 
 ]
-
-[3]
-Overfull \hbox (2.68944pt too wide) in paragraph at lines 267--267
+Overfull \hbox (2.68944pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/b/n/9 (-20) CAGR| 
  []
 
 
-Overfull \hbox (0.9821pt too wide) in paragraph at lines 267--267
+Overfull \hbox (0.9821pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/b/n/9 (-20) Proxy 
  []
 
 
-Overfull \hbox (7.073pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.073pt too wide) in paragraph at lines 241--241
  \OT1/phv/b/n/9 (-20) Sharpe| 
  []
 
 
-Overfull \hbox (7.0729pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.0729pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/b/n/9 (-20) Calmar| 
  []
 
 
-Overfull \hbox (8.52844pt too wide) in paragraph at lines 267--267
+Overfull \hbox (8.52844pt too wide) in paragraph at lines 241--241
  \OT1/phv/b/n/9 (-20) Months| 
  []
 
 
-Overfull \hbox (1.0465pt too wide) in paragraph at lines 267--267
+Overfull \hbox (1.0465pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/b/n/9 (-20) Down 
  []
 
 
-Overfull \hbox (1.67528pt too wide) in paragraph at lines 267--267
+Overfull \hbox (1.67528pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/b/n/9 (-20) Alpha 
  []
 
 
-Overfull \hbox (3.65086pt too wide) in paragraph at lines 267--267
+Overfull \hbox (3.65086pt too wide) in paragraph at lines 241--241
  \OT1/phv/b/n/9 (-20) SP500| 
  []
 
 
-Overfull \hbox (9.0223pt too wide) in paragraph at lines 267--267
+Overfull \hbox (9.0223pt too wide) in paragraph at lines 241--241
  \OT1/phv/b/n/9 (-20) months| 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 34.62%| 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 18.63%| 
  []
 
 
-Overfull \hbox (2.17787pt too wide) in paragraph at lines 267--267
+Overfull \hbox (2.17787pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 69.6%| 
  []
 
 
-Overfull \hbox (6.68573pt too wide) in paragraph at lines 267--267
+Overfull \hbox (6.68573pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 34.33% 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
- []|\OT1/phv/m/n/9 (-20) 95.03%| 
- []
-
-
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
- []|\OT1/phv/m/n/9 (-20) 12.25%| 
- []
-
-
-Overfull \hbox (2.17787pt too wide) in paragraph at lines 267--267
- []|\OT1/phv/m/n/9 (-20) 97.1%| 
- []
-
-
-Overfull \hbox (6.68573pt too wide) in paragraph at lines 267--267
- []|\OT1/phv/m/n/9 (-20) 70.23% 
- []
-
-
-Overfull \hbox (4.8179pt too wide) in paragraph at lines 267--267
- \OT1/phv/m/n/9 (-20) (13.26)| 
- []
-
-
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 24.51%| 
  []
 
 
-Overfull \hbox (2.17787pt too wide) in paragraph at lines 267--267
+Overfull \hbox (2.17787pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 7.22%| 
  []
 
 
-Overfull \hbox (2.17787pt too wide) in paragraph at lines 267--267
+Overfull \hbox (2.17787pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 83.1%| 
  []
 
 
-Overfull \hbox (6.68573pt too wide) in paragraph at lines 267--267
+Overfull \hbox (6.68573pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 23.85% 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 29.32%| 
  []
 
 
-Overfull \hbox (2.17787pt too wide) in paragraph at lines 267--267
+Overfull \hbox (2.17787pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 2.04%| 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 100.0%| 
  []
 
 
-Overfull \hbox (6.68573pt too wide) in paragraph at lines 267--267
+Overfull \hbox (6.68573pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 26.39% 
  []
 
 
-Overfull \hbox (4.8179pt too wide) in paragraph at lines 267--267
+Overfull \hbox (4.8179pt too wide) in paragraph at lines 241--241
  \OT1/phv/m/n/9 (-20) (19.20)| 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
- []|\OT1/phv/m/n/9 (-20) 86.90%| 
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
+ []|\OT1/phv/m/n/9 (-20) 23.64%| 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
- []|\OT1/phv/m/n/9 (-20) 28.54%| 
+Overfull \hbox (2.17787pt too wide) in paragraph at lines 241--241
+ []|\OT1/phv/m/n/9 (-20) 1.19%| 
  []
 
 
-Overfull \hbox (2.17787pt too wide) in paragraph at lines 267--267
- []|\OT1/phv/m/n/9 (-20) 84.2%| 
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
+ []|\OT1/phv/m/n/9 (-20) 100.0%| 
  []
 
 
-Overfull \hbox (6.68573pt too wide) in paragraph at lines 267--267
- []|\OT1/phv/m/n/9 (-20) 60.07% 
+Overfull \hbox (6.68573pt too wide) in paragraph at lines 241--241
+ []|\OT1/phv/m/n/9 (-20) 21.27% 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
- []|\OT1/phv/m/n/9 (-20) 37.88%| 
+Overfull \hbox (4.8179pt too wide) in paragraph at lines 241--241
+ \OT1/phv/m/n/9 (-20) (25.66)| 
  []
 
 
-Overfull \hbox (2.17787pt too wide) in paragraph at lines 267--267
- []|\OT1/phv/m/n/9 (-20) 7.48%| 
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
+ []|\OT1/phv/m/n/9 (-20) 25.39%| 
  []
 
 
-Overfull \hbox (2.17787pt too wide) in paragraph at lines 267--267
+Overfull \hbox (2.17787pt too wide) in paragraph at lines 241--241
+ []|\OT1/phv/m/n/9 (-20) 5.24%| 
+ []
+
+
+Overfull \hbox (2.17787pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 96.9%| 
  []
 
 
-Overfull \hbox (6.68573pt too wide) in paragraph at lines 267--267
- []|\OT1/phv/m/n/9 (-20) 32.56% 
+Overfull \hbox (6.68573pt too wide) in paragraph at lines 241--241
+ []|\OT1/phv/m/n/9 (-20) 22.79% 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 46.13%| 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 44.29%| 
  []
 
 
-Overfull \hbox (2.17787pt too wide) in paragraph at lines 267--267
+Overfull \hbox (2.17787pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 60.3%| 
  []
 
 
-Overfull \hbox (6.68573pt too wide) in paragraph at lines 267--267
+Overfull \hbox (6.68573pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 45.86% 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 21.17%| 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 16.59%| 
  []
 
 
-Overfull \hbox (2.17787pt too wide) in paragraph at lines 267--267
+Overfull \hbox (2.17787pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 62.7%| 
  []
 
 
-Overfull \hbox (6.68573pt too wide) in paragraph at lines 267--267
+Overfull \hbox (6.68573pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 22.33% 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 59.15%| 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 18.94%| 
  []
 
 
-Overfull \hbox (2.17787pt too wide) in paragraph at lines 267--267
+Overfull \hbox (2.17787pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 82.9%| 
  []
 
 
-Overfull \hbox (6.68573pt too wide) in paragraph at lines 267--267
+Overfull \hbox (6.68573pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 49.02% 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 60.92%| 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 21.05%| 
  []
 
 
-Overfull \hbox (2.17787pt too wide) in paragraph at lines 267--267
+Overfull \hbox (2.17787pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 74.4%| 
  []
 
 
-Overfull \hbox (6.68573pt too wide) in paragraph at lines 267--267
+Overfull \hbox (6.68573pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 45.15% 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
- []|\OT1/phv/m/n/9 (-20) 50.41%| 
- []
-
-
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
- []|\OT1/phv/m/n/9 (-20) 13.59%| 
- []
-
-
-Overfull \hbox (2.17787pt too wide) in paragraph at lines 267--267
- []|\OT1/phv/m/n/9 (-20) 81.7%| 
- []
-
-
-Overfull \hbox (6.68573pt too wide) in paragraph at lines 267--267
- []|\OT1/phv/m/n/9 (-20) 42.18% 
- []
-
-
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 26.04%| 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 13.50%| 
  []
 
 
-Overfull \hbox (2.17787pt too wide) in paragraph at lines 267--267
+Overfull \hbox (2.17787pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 73.2%| 
  []
 
 
-Overfull \hbox (6.68573pt too wide) in paragraph at lines 267--267
+Overfull \hbox (6.68573pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 21.43% 
  []
 
 
-Overfull \hbox (11.98558pt too wide) in paragraph at lines 267--267
+Overfull \hbox (11.98558pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 241.36%| 
  []
 
 
-Overfull \hbox (7.08173pt too wide) in paragraph at lines 267--267
+Overfull \hbox (7.08173pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 47.40%| 
  []
 
 
-Overfull \hbox (2.17787pt too wide) in paragraph at lines 267--267
+Overfull \hbox (2.17787pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 81.2%| 
  []
 
 
-Overfull \hbox (11.58958pt too wide) in paragraph at lines 267--267
+Overfull \hbox (11.58958pt too wide) in paragraph at lines 241--241
  []|\OT1/phv/m/n/9 (-20) 133.65% 
  []
 
-<correlation.pdf, id=100, 1879.60924pt x 1578.12547pt>
+<correlation.pdf, id=96, 1879.60924pt x 1578.12547pt>
 File: correlation.pdf Graphic file (type pdf)
 <use correlation.pdf>
-Package pdftex.def Info: correlation.pdf  used on input line 271.
+Package pdftex.def Info: correlation.pdf  used on input line 245.
 (pdftex.def)             Requested size: 337.3973pt x 283.27977pt.
+
+
+[3
+
+ <./correlation.pdf>]
+<worst_sp500_months.pdf, id=181, 1424.58359pt x 711.19167pt>
+File: worst_sp500_months.pdf Graphic file (type pdf)
+<use worst_sp500_months.pdf>
+Package pdftex.def Info: worst_sp500_months.pdf  used on input line 253.
+(pdftex.def)             Requested size: 556.10707pt x 277.62408pt.
+<yearly_returns_all_funds.pdf, id=182, 1424.58359pt x 697.26942pt>
+File: yearly_returns_all_funds.pdf Graphic file (type pdf)
+<use yearly_returns_all_funds.pdf>
+Package pdftex.def Info: yearly_returns_all_funds.pdf  used on input line 257.
+(pdftex.def)             Requested size: 556.10707pt x 272.18932pt.
 
 
 [4
 
-]
-
-[5 <./correlation.pdf>]
-<worst_sp500_months.pdf, id=189, 1424.58359pt x 783.5461pt>
-File: worst_sp500_months.pdf Graphic file (type pdf)
-<use worst_sp500_months.pdf>
-Package pdftex.def Info: worst_sp500_months.pdf  used on input line 279.
-(pdftex.def)             Requested size: 540.8257pt x 297.46367pt.
-<yearly_returns_all_funds.pdf, id=190, 1424.58359pt x 783.5461pt>
-File: yearly_returns_all_funds.pdf Graphic file (type pdf)
-<use yearly_returns_all_funds.pdf>
-Package pdftex.def Info: yearly_returns_all_funds.pdf  used on input line 283.
-(pdftex.def)             Requested size: 540.8257pt x 297.46367pt.
-
-
-[6
-
  <./worst_sp500_months.pdf> <./yearly_returns_all_funds.pdf>]
-<4_strategies_growth.pdf, id=368, 717.28915pt x 384.05295pt>
+<4_strategies_growth.pdf, id=360, 726.51111pt x 384.05295pt>
 File: 4_strategies_growth.pdf Graphic file (type pdf)
 <use 4_strategies_growth.pdf>
-Package pdftex.def Info: 4_strategies_growth.pdf  used on input line 295.
-(pdftex.def)             Requested size: 529.12204pt x 283.30399pt.
-<scatter_6_month_reb_initial_alloc_vs_sp500.pdf, id=369, 620.64061pt x 342.15956pt>
+Package pdftex.def Info: 4_strategies_growth.pdf  used on input line 269.
+(pdftex.def)             Requested size: 535.92477pt x 283.30399pt.
+<scatter_6_month_reb_initial_alloc_vs_sp500.pdf, id=361, 620.64061pt x 342.15956pt>
 File: scatter_6_month_reb_initial_alloc_vs_sp500.pdf Graphic file (type pdf)
 <use scatter_6_month_reb_initial_alloc_vs_sp500.pdf>
-Package pdftex.def Info: scatter_6_month_reb_initial_alloc_vs_sp500.pdf  used on input line 299.
+Package pdftex.def Info: scatter_6_month_reb_initial_alloc_vs_sp500.pdf  used on input line 273.
 (pdftex.def)             Requested size: 513.86258pt x 283.29274pt.
 
 
-[7
+[5
 
  <./4_strategies_growth.pdf> <./scatter_6_month_reb_initial_alloc_vs_sp500.pdf>] (./presentation.aux)
  ***********
@@ -977,18 +933,18 @@ Package rerunfilecheck Info: File `presentation.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 23954 strings out of 475229
- 466977 string characters out of 5765256
- 906824 words of memory out of 5000000
+ 23952 strings out of 475229
+ 466964 string characters out of 5765256
+ 906820 words of memory out of 5000000
  46398 multiletter control sequences out of 15000+600000
  577868 words of font info for 118 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
  98i,11n,101p,1009b,603s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </Users/arthurdhonneur/Library/TinyTeX/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></Users/arthurdhonneur/Library/TinyTeX/texmf-dist/fonts/type1/urw/helvetic/uhvr8a.pfb>
-Output written on presentation.pdf (7 pages, 181324 bytes).
+Output written on presentation.pdf (5 pages, 176549 bytes).
 PDF statistics:
- 502 PDF objects out of 1000 (max. 8388607)
- 92 compressed objects within 1 object stream
- 8 named destinations out of 1000 (max. 500000)
+ 489 PDF objects out of 1000 (max. 8388607)
+ 82 compressed objects within 1 object stream
+ 6 named destinations out of 1000 (max. 500000)
  45099 words of extra memory for PDF output out of 51595 (max. 10000000)
 

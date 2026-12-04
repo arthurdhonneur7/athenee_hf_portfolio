@@ -2,18 +2,17 @@
 
 ## Non UCITS
 
-- H3IM ( waiting to know NAV questions )
-- Qlumina ( ~4 strategies )
+- H3IM ( waiting to know NAV questions ) |
+- North Fund |
+- Qlumina ( ~1-3 strategies ) |
 - Eltican |
-- Counterpoint 
+- Counterpoint |
 - Zavara Tech |
 - Hypernova global macro fund |
 - Vadantia |
 - 26 Miles |
 - ??? Tian ??? (Crypto global macro guy)
-- Swap Arbitrage guy
-- SAM Capital
-- SCM
+- Several 4 funds from the Abu Dhabi guys
 
 ## Too expensive but would love to invest
 
