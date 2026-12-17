@@ -2329,9 +2329,20 @@ def _render_worksheet_xml(
     return "\n".join(lines)
 
 
-def _build_disclaimer_sheet_xml(n_funds: int) -> str:
+def _build_disclaimer_sheet_xml(n_funds: int, anonymize: bool = True) -> str:
     """Build Sheet 1: Third-Party Marketing (TPM) Proposition, Conflicts of Interest & Legal Disclaimer."""
     gen_date = datetime.now().strftime("%Y-%m-%d %H:%M")
+    section_3 = (
+        (
+            "3. ANONYMIZATION OF MANDATE NAMES & INTELLECTUAL PROPERTY PROTECTION",
+            "To protect proprietary manager sourcing and institutional intellectual property during the initial evaluation stage, all underlying hedge fund mandates in this workbook and in the accompanying tear sheets are identified by deterministic Athénée Mandate Code Names (e.g., 'Schedar Bastion (ATH-514)'). Full manager identity, audited offering memoranda, and data room access are provided upon execution of mutual confidentiality and non-circumvention agreements with Athénée Investment.",
+        )
+        if anonymize
+        else (
+            "3. CONFIDENTIALITY & NAMED MANAGER DISCLOSURE (INTERNAL / POST-NDA USE)",
+            "This workbook contains unanonymized, named hedge fund manager identities and is intended strictly for internal Athénée Investment use or for qualified institutional counterparties who have executed a mutual confidentiality and non-circumvention agreement with Athénée Investment. Any unauthorized redistribution, copying, or direct circumvention of Athénée Investment is strictly prohibited.",
+        )
+    )
     sections = [
         (
             "1. NATURE OF PROPOSITION — THIRD-PARTY MARKETING (TPM) & CAPITAL INTRODUCTION ONLY (NO INVESTMENT ADVICE)",
@@ -2341,10 +2352,7 @@ def _build_disclaimer_sheet_xml(n_funds: int) -> str:
             "2. DISCLOSURE OF POTENTIAL CONFLICTS OF INTEREST & REMUNERATION STRUCTURE",
             "Athénée Investment acts as an independent third-party marketer and capital introduction intermediary on behalf of certain alternative investment fund managers presented in this workbook. In connection with these Capital Introduction and Third-Party Marketing services, Athénée Investment may receive retainer fees, placement fees, marketing fees, or ongoing management/performance fee-sharing arrangements from the underlying fund managers or their affiliates. Consequently, a potential conflict of interest exists, as Athénée Investment may have a financial incentive to introduce prospective investors to the funds featured herein rather than to other investment opportunities.",
         ),
-        (
-            "3. ANONYMIZATION OF MANDATE NAMES & INTELLECTUAL PROPERTY PROTECTION",
-            "To protect proprietary manager sourcing and institutional intellectual property during the initial evaluation stage, all underlying hedge fund mandates in this workbook and in the accompanying tear sheets are identified by deterministic Athénée Mandate Code Names (e.g., 'Schedar Bastion (ATH-514)'). Full manager identity, audited offering memoranda, and data room access are provided upon execution of mutual confidentiality and non-circumvention agreements with Athénée Investment.",
-        ),
+        section_3,
         (
             "4. NO WARRANTY OF DATA ACCURACY OR COMPLETENESS (THIRD-PARTY MANAGER DATA)",
             "All historical monthly return series, strategy classifications, assets under management (AUM), fee structures, liquidity terms, minimum investment thresholds, and vehicle descriptions contained in this workbook are derived from information provided directly by the respective third-party hedge fund managers or external data providers. While Athénée Investment has compiled and computed the quantitative metrics herein in good faith using its standardized single-fund analysis methodology, Athénée Investment has not independently audited or verified the underlying track records and makes no representation or warranty, express or implied, regarding the accuracy, completeness, reliability, or timeliness of any information presented.",
@@ -2809,7 +2817,7 @@ def build_tpm_excel_workbook(
 
     # 1. Sheet 1: Disclaimer & TPM Proposition Notice
     s1_name = _sanitize_sheet_name("1. TPM Disclaimer & Notice", used_sheet_names)
-    sheets.append((s1_name, _build_disclaimer_sheet_xml(len(fund_results))))
+    sheets.append((s1_name, _build_disclaimer_sheet_xml(len(fund_results), anonymize=anonymize)))
 
     # 2. Sheet 2: Summary of All Selected Funds
     s2_name = _sanitize_sheet_name("2. Summary of Funds", used_sheet_names)
@@ -3182,8 +3190,8 @@ def start_exporter_web_server(output_dir: Union[str, Path] = DEFAULT_OUTPUT_DIR,
                         "excel_path": str(latest_xlsx) if (latest_xlsx and build_excel) else "",
                         "metrics": [
                             {
-                                "code": m.get("anonymized_code", ""),
-                                "name": m.get("anonymized_name", ""),
+                                "code": m.get("anonymized_code", "") if anonymize else m.get("fund", ""),
+                                "name": m.get("anonymized_name", "") if anonymize else (get_fund_metadata(m.get("fund", "")).get("display_name") or format_fund_title(m.get("fund", ""))),
                                 "cagr": f"{m['cagr']*100:.2f}%",
                                 "vol": f"{m['ann_vol']*100:.2f}%",
                                 "sharpe": f"{m['sharpe']:.2f}",

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2026.7.4)  1 DEC 2026 11:49
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2026.7.4)  4 DEC 2026 19:15
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -510,14 +510,14 @@ LaTeX Font Info:    ... okay on input line 30.
 * layoutoffset:(h,v)=(0.0pt,0.0pt)
 * modes: 
 * h-part:(L,W,R)=(14.45377pt, 585.38747pt, 14.45377pt)
-* v-part:(T,H,B)=(28.90755pt, 708.24623pt, 57.81621pt)
+* v-part:(T,H,B)=(25.29494pt, 740.7675pt, 28.90755pt)
 * \paperwidth=614.295pt
 * \paperheight=794.96999pt
 * \textwidth=585.38747pt
-* \textheight=708.24623pt
+* \textheight=740.7675pt
 * \oddsidemargin=-57.81622pt
 * \evensidemargin=-57.81622pt
-* \topmargin=-80.36244pt
+* \topmargin=-83.97505pt
 * \headheight=12.0pt
 * \headsep=25.0pt
 * \topskip=11.0pt
@@ -573,28 +573,28 @@ Underfull \hbox (badness 10000) in paragraph at lines 36--37
  []
 
 (/Users/arthurdhonneur/Library/TinyTeX/texmf-dist/tex/latex/microtype/mt-cmr.cfg)
-Overfull \hbox (1.39542pt too wide) in paragraph at lines 54--54
- []|\OT1/phv/m/n/10.95 (-20) 38.5%| 
+Overfull \hbox (2.01628pt too wide) in paragraph at lines 54--54
+ []|[]| 
  []
 
 
-Overfull \hbox (1.39542pt too wide) in paragraph at lines 54--54
- []|\OT1/phv/m/n/10.95 (-20) 22.0%| 
+Overfull \hbox (2.01628pt too wide) in paragraph at lines 54--54
+ []|[]| 
  []
 
 
-Overfull \hbox (1.39542pt too wide) in paragraph at lines 54--54
- []|\OT1/phv/m/n/10.95 (-20) 23.6%| 
+Overfull \hbox (2.01628pt too wide) in paragraph at lines 54--54
+ []|[]| 
  []
 
 
-Overfull \hbox (1.39542pt too wide) in paragraph at lines 54--54
- []|\OT1/phv/m/n/10.95 (-20) 23.7%| 
+Overfull \hbox (2.01628pt too wide) in paragraph at lines 54--54
+ []|[]| 
  []
 
 
-Overfull \hbox (1.39542pt too wide) in paragraph at lines 54--54
- []|\OT1/phv/m/n/10.95 (-20) 28.2%| 
+Overfull \hbox (2.01628pt too wide) in paragraph at lines 54--54
+ []|[]| 
  []
 
 <combined_growth_worst20_sp500.pdf, id=7, 1578.41881pt x 638.96945pt>
@@ -889,7 +889,7 @@ Overfull \hbox (11.58958pt too wide) in paragraph at lines 241--241
 File: correlation.pdf Graphic file (type pdf)
 <use correlation.pdf>
 Package pdftex.def Info: correlation.pdf  used on input line 245.
-(pdftex.def)             Requested size: 337.3973pt x 283.27977pt.
+(pdftex.def)             Requested size: 352.91344pt x 296.30716pt.
 
 
 [3
@@ -914,17 +914,22 @@ Package pdftex.def Info: yearly_returns_all_funds.pdf  used on input line 257.
 File: 4_strategies_growth.pdf Graphic file (type pdf)
 <use 4_strategies_growth.pdf>
 Package pdftex.def Info: 4_strategies_growth.pdf  used on input line 269.
-(pdftex.def)             Requested size: 535.92477pt x 283.30399pt.
-<scatter_6_month_reb_initial_alloc_vs_sp500.pdf, id=361, 620.64061pt x 342.15956pt>
+(pdftex.def)             Requested size: 378.35332pt x 200.00755pt.
+<monthly_sign_transitions.pdf, id=361, 1000.47586pt x 334.27124pt>
+File: monthly_sign_transitions.pdf Graphic file (type pdf)
+<use monthly_sign_transitions.pdf>
+Package pdftex.def Info: monthly_sign_transitions.pdf  used on input line 273.
+(pdftex.def)             Requested size: 556.12558pt x 185.80835pt.
+<scatter_6_month_reb_initial_alloc_vs_sp500.pdf, id=362, 620.64061pt x 342.15956pt>
 File: scatter_6_month_reb_initial_alloc_vs_sp500.pdf Graphic file (type pdf)
 <use scatter_6_month_reb_initial_alloc_vs_sp500.pdf>
-Package pdftex.def Info: scatter_6_month_reb_initial_alloc_vs_sp500.pdf  used on input line 273.
-(pdftex.def)             Requested size: 513.86258pt x 283.29274pt.
+Package pdftex.def Info: scatter_6_month_reb_initial_alloc_vs_sp500.pdf  used on input line 277.
+(pdftex.def)             Requested size: 362.79393pt x 200.0085pt.
 
 
 [5
 
- <./4_strategies_growth.pdf> <./scatter_6_month_reb_initial_alloc_vs_sp500.pdf>] (./presentation.aux)
+ <./4_strategies_growth.pdf> <./monthly_sign_transitions.pdf> <./scatter_6_month_reb_initial_alloc_vs_sp500.pdf>] (./presentation.aux)
  ***********
 LaTeX2e <2024-11-01> patch level 1
 L3 programming layer <2024-11-02>
@@ -933,18 +938,18 @@ Package rerunfilecheck Info: File `presentation.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 23952 strings out of 475229
- 466964 string characters out of 5765256
- 906820 words of memory out of 5000000
- 46398 multiletter control sequences out of 15000+600000
- 577868 words of font info for 118 fonts, out of 8000000 for 9000
+ 23971 strings out of 475229
+ 467364 string characters out of 5765256
+ 946591 words of memory out of 5000000
+ 46408 multiletter control sequences out of 15000+600000
+ 579854 words of font info for 124 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
- 98i,11n,101p,1009b,603s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 98i,19n,101p,1553b,603s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </Users/arthurdhonneur/Library/TinyTeX/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></Users/arthurdhonneur/Library/TinyTeX/texmf-dist/fonts/type1/urw/helvetic/uhvr8a.pfb>
-Output written on presentation.pdf (5 pages, 176549 bytes).
+Output written on presentation.pdf (5 pages, 205094 bytes).
 PDF statistics:
- 489 PDF objects out of 1000 (max. 8388607)
- 82 compressed objects within 1 object stream
+ 575 PDF objects out of 1000 (max. 8388607)
+ 91 compressed objects within 1 object stream
  6 named destinations out of 1000 (max. 500000)
- 45099 words of extra memory for PDF output out of 51595 (max. 10000000)
+ 49200 words of extra memory for PDF output out of 51595 (max. 10000000)
 
