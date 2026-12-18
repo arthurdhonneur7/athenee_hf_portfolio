@@ -1,9 +1,10 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2026.7.4)  4 DEC 2026 19:15
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2026.7.4)  17 DEC 2026 11:39
 entering extended mode
  restricted \write18 enabled.
+ file:line:error style messages enabled.
  %&-line parsing enabled.
-**presentation.tex
-(./presentation.tex
+**/Users/arthurdhonneur/Desktop/Athenee/athenee_hf_pflio/report/lazarus_admin/presentation.tex
+(/Users/arthurdhonneur/Desktop/Athenee/athenee_hf_pflio/report/lazarus_admin/presentation.tex
 LaTeX2e <2024-11-01> patch level 1
 L3 programming layer <2024-11-02>
 (/Users/arthurdhonneur/Library/TinyTeX/texmf-dist/tex/latex/base/article.cls
@@ -615,15 +616,15 @@ Package rerunfilecheck Info: File `presentation.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 23879 strings out of 475229
- 464969 string characters out of 5765256
- 970626 words of memory out of 5000000
- 46346 multiletter control sequences out of 15000+600000
+ 23876 strings out of 475229
+ 465097 string characters out of 5765256
+ 970482 words of memory out of 5000000
+ 46342 multiletter control sequences out of 15000+600000
  576218 words of font info for 105 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
- 98i,19n,101p,1553b,675s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 98i,19n,101p,1611b,675s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </Users/arthurdhonneur/Library/TinyTeX/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></Users/arthurdhonneur/Library/TinyTeX/texmf-dist/fonts/type1/urw/helvetic/uhvr8a.pfb>
-Output written on presentation.pdf (1 page, 29248 bytes).
+Output written on presentation.pdf (1 page, 29177 bytes).
 PDF statistics:
  30 PDF objects out of 1000 (max. 8388607)
  20 compressed objects within 1 object stream

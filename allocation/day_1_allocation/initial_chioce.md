@@ -13,6 +13,7 @@
 - 26 Miles |
 - ??? Tian ??? (Crypto global macro guy)
 - Several 4 funds from the Abu Dhabi guys
+- Falcon
 
 ## Too expensive but would love to invest
 

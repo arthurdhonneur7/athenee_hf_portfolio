@@ -1,0 +1,289 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[left=0.40in, right=0.40in, top=0.34in, bottom=0.72in, footskip=34pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{helvet}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{hyperref}
+
+\renewcommand{\familydefault}{\sfdefault}
+\tcbuselibrary{skins,breakable}
+
+% Athénée Investment Institutional Color Palette
+\definecolor{primary}{RGB}{15, 23, 42}       % Deep Institutional Navy
+\definecolor{accent}{RGB}{26, 54, 93}        % Royal Slate Navy
+\definecolor{goldaccent}{RGB}{176, 138, 87}  % Athénée Warm Bronze/Gold
+\definecolor{cardbg}{RGB}{248, 250, 252}     % Crisp Light Slate
+\definecolor{cardborder}{RGB}{218, 226, 236} % Subtle Border
+\definecolor{posgreen}{RGB}{22, 163, 74}     % Institutional Green
+\definecolor{negred}{RGB}{220, 38, 38}       % Institutional Red
+\definecolor{mutedtext}{RGB}{100, 116, 139}  % Secondary Slate Text
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=accent,
+    urlcolor=accent,
+    pdftitle={Athénée Lazarus Alpha — Executive Factsheet},
+    pdfauthor={Ath\'en\'ee Investment SA}
+}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{primary}}
+  {}{0em}
+  {\color{goldaccent}\vrule width 3.2pt\hspace{6pt}\color{primary}}
+\titlespacing*{\section}{0pt}{6pt}{5pt}
+
+% Institutional Running Footer (Boothbay / Daoyi style, never clips)
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{cardborder}\leaders\hrule height \footrulewidth\hfill}}
+\fancyfoot[L]{%
+    \begin{minipage}[b]{0.81\textwidth}
+    \fontsize{6.3}{7.5}\selectfont\textcolor{mutedtext}{%
+        \textbf{Marketing Material — Qualified \& Institutional Investors Only.} Prior or simulated performance is not indicative of future results. Any investment is subject to the risk of loss of principal. See \textit{Important Disclosures \& Legal Notice} on the final page.\\
+        \textbf{Ath\'en\'ee Investment SA} $\vert$ Quai des Bergues 23, CH-1201 Geneva $\vert$ UID: CHE-287.340.752 $\vert$ FINMA Reg. No. 1237 (SO-FIT) $\vert$ As of Oct 2026
+    }
+    \end{minipage}%
+}
+\fancyfoot[R]{%
+    \begin{minipage}[b]{0.17\textwidth}
+    \raggedleft
+    \fontsize{6.3}{7.5}\selectfont\textcolor{primary}{\textbf{Page \thepage\ of \pageref{LastPage}}}\\
+    \fontsize{5.9}{7.1}\selectfont\textcolor{mutedtext}{Run: 18 Dec 2026 13:07}
+    \end{minipage}%
+}
+
+% Prevent ugly hyphenation across narrow cells
+\hyphenpenalty=8000
+\exhyphenpenalty=8000
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% PAGE 1: EXECUTIVE FACTSHEET SUMMARY
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\noindent
+\begin{minipage}[c]{0.68\textwidth}
+    {\fontsize{18}{21}\selectfont \bfseries \textcolor{primary}{Athénée Lazarus Alpha}}\\[2pt]
+    {\footnotesize \bfseries \textcolor{accent}{Actively Managed Certificate (AMC) — Multi-Strategy Uncorrelated Alpha}}\\[2pt]
+    {\scriptsize \textcolor{mutedtext}{\textbf{ISIN:} CH1591479816 \quad $\vert$ \quad \textbf{Valoren:} 159147981 \quad $\vert$ \quad \textbf{Window:} Jan 2022 – Oct 2026 \quad $\vert$ \quad \textbf{As of:} Oct 2026}}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.30\textwidth}
+    \raggedleft
+    \includegraphics[height=1.08cm, keepaspectratio]{athenee_logo.png}\\[1.5pt]
+    {\tiny \bfseries \textcolor{goldaccent}{EXECUTIVE FACTSHEET}}
+\end{minipage}
+
+\vspace{0.22em}
+\noindent{\color{goldaccent}\rule{\textwidth}{1.3pt}}
+\vspace{0.45em}
+
+
+% --- 4 TARGET OBJECTIVE KPI CARDS (EQUAL HEIGHT & WIDTH) ---
+\noindent
+\begin{tcolorbox}[nobeforeafter, box align=top, width=0.238\textwidth, colback=white, colframe=primary, title=\textbf{\footnotesize\strut Diversification}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=3pt, right=3pt, top=4.5pt, bottom=4.5pt, colbacktitle=primary, halign title=center]
+    \centering
+    {\normalsize \bfseries \textcolor{primary}{\strut 9–15 Sleeves}}\\[1.5pt]
+    {\tiny \textcolor{mutedtext}{\strut Uncorrelated Alpha Sources}}
+\end{tcolorbox}\hfill
+\begin{tcolorbox}[nobeforeafter, box align=top, width=0.238\textwidth, colback=white, colframe=primary, title=\textbf{\footnotesize\strut Return Objective}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=3pt, right=3pt, top=4.5pt, bottom=4.5pt, colbacktitle=primary, halign title=center]
+    \centering
+    {\normalsize \bfseries \textcolor{primary}{\strut 20\% Net Target}}\\[1.5pt]
+    {\tiny \textcolor{mutedtext}{\strut Sim. CAGR: 20.01\%}}
+\end{tcolorbox}\hfill
+\begin{tcolorbox}[nobeforeafter, box align=top, width=0.238\textwidth, colback=white, colframe=primary, title=\textbf{\footnotesize\strut Volatility Target}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=3pt, right=3pt, top=4.5pt, bottom=4.5pt, colbacktitle=primary, halign title=center]
+    \centering
+    {\normalsize \bfseries \textcolor{primary}{\strut 5\% Ann. Target}}\\[1.5pt]
+    {\tiny \textcolor{mutedtext}{\strut Sim. Vol: 3.99\%}}
+\end{tcolorbox}\hfill
+\begin{tcolorbox}[nobeforeafter, box align=top, width=0.238\textwidth, colback=white, colframe=primary, title=\textbf{\footnotesize\strut Risk Governance}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=3pt, right=3pt, top=4.5pt, bottom=4.5pt, colbacktitle=primary, halign title=center]
+    \centering
+    {\normalsize \bfseries \textcolor{primary}{\strut 5\% Max DD Target}}\\[1.5pt]
+    {\tiny \textcolor{mutedtext}{\strut Sim. MDD: -2.37\%}}
+\end{tcolorbox}
+
+\vspace{0.70em}
+
+\begin{tcolorbox}[boxrule=0.5pt, leftrule=3.5pt, colframe=accent, colback=cardbg, arc=2pt, left=7pt, right=7pt, top=5.5pt, bottom=5.5pt]
+\footnotesize\textcolor{primary}{
+\textbf{Strategy Summary:} Ath\'en\'ee Lazarus Alpha is a zero-beta Actively Managed Certificate allocating across niche, systematic, and high-turnover capacity-constrained hedge fund strategies. Combining strictly uncorrelated alpha engines aims to deliver resilient compounding and robust capital preservation across market regimes.
+}
+\end{tcolorbox}
+
+\vspace{0.70em}
+\begin{tcolorbox}[colback=white, colframe=primary, title=\textbf{\small\strut Simulated Historical Net Monthly Returns ($\%$)\textsuperscript{1}}, fonttitle=\sffamily\bfseries\small, arc=4pt, boxrule=0.85pt, toptitle=3.5pt, bottomtitle=3.5pt, left=3pt, right=3pt, top=1.5pt, bottom=2pt, colbacktitle=primary, halign title=center]
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{2pt}
+\footnotesize
+\begin{tabularx}{\textwidth}{l *{12}{>{\centering\arraybackslash}X} >{\centering\arraybackslash}p{1.20cm}}
+\rowcolor{primary!8!white}
+\textbf{Year} & \textbf{Jan} & \textbf{Feb} & \textbf{Mar} & \textbf{Apr} & \textbf{May} & \textbf{Jun} & \textbf{Jul} & \textbf{Aug} & \textbf{Sep} & \textbf{Oct} & \textbf{Nov} & \textbf{Dec} & \textbf{YTD} \\
+\textbf{2022} & \cellcolor{posgreen!15!white}\begin{tabular}{@{}c@{}}2.1\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{5/5}}\end{tabular} & \cellcolor{posgreen!10!white}\begin{tabular}{@{}c@{}}1.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!23!white}\begin{tabular}{@{}c@{}}3.1\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!18!white}\begin{tabular}{@{}c@{}}2.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{5/5}}\end{tabular} & \cellcolor{posgreen!11!white}\begin{tabular}{@{}c@{}}1.6\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{3/5}}\end{tabular} & \cellcolor{posgreen!10!white}\begin{tabular}{@{}c@{}}1.4\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{3/5}}\end{tabular} & \cellcolor{posgreen!11!white}\begin{tabular}{@{}c@{}}1.6\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{2/5}}\end{tabular} & \cellcolor{posgreen!17!white}\begin{tabular}{@{}c@{}}2.3\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!13!white}\begin{tabular}{@{}c@{}}1.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{5/5}}\end{tabular} & \cellcolor{posgreen!14!white}\begin{tabular}{@{}c@{}}1.9\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{5/5}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{3/5}}\end{tabular} & \cellcolor{posgreen!22!white}\begin{tabular}{@{}c@{}}2.9\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!26!white}\begin{tabular}{@{}c@{}}\textbf{26.2\%}\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{5/5}}\end{tabular} \\
+\textbf{2023} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.9\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{negred!7!white}\begin{tabular}{@{}c@{}}-1.1\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{2/5}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{negred!13!white}\begin{tabular}{@{}c@{}}-1.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{2/5}}\end{tabular} & \cellcolor{posgreen!24!white}\begin{tabular}{@{}c@{}}3.2\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!17!white}\begin{tabular}{@{}c@{}}2.4\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!10!white}\begin{tabular}{@{}c@{}}1.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.9\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!19!white}\begin{tabular}{@{}c@{}}2.7\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{3/5}}\end{tabular} & \cellcolor{posgreen!11!white}\begin{tabular}{@{}c@{}}1.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{negred!6!white}\begin{tabular}{@{}c@{}}-0.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{3/5}}\end{tabular} & \cellcolor{posgreen!13!white}\begin{tabular}{@{}c@{}}1.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!26!white}\begin{tabular}{@{}c@{}}\textbf{12.1\%}\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} \\
+\textbf{2024} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.2\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{3/5}}\end{tabular} & \cellcolor{negred!6!white}\begin{tabular}{@{}c@{}}-0.3\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{3/6}}\end{tabular} & \cellcolor{posgreen!18!white}\begin{tabular}{@{}c@{}}2.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{6/6}}\end{tabular} & \cellcolor{posgreen!13!white}\begin{tabular}{@{}c@{}}1.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/8}}\end{tabular} & \cellcolor{posgreen!9!white}\begin{tabular}{@{}c@{}}1.3\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!9!white}\begin{tabular}{@{}c@{}}1.3\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{6/8}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.6\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!14!white}\begin{tabular}{@{}c@{}}1.9\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!15!white}\begin{tabular}{@{}c@{}}2.0\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!7!white}\begin{tabular}{@{}c@{}}1.0\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!13!white}\begin{tabular}{@{}c@{}}1.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!16!white}\begin{tabular}{@{}c@{}}2.2\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!26!white}\begin{tabular}{@{}c@{}}\textbf{17.6\%}\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/8}}\end{tabular} \\
+\textbf{2025} & \cellcolor{posgreen!16!white}\begin{tabular}{@{}c@{}}2.2\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/8}}\end{tabular} & \cellcolor{posgreen!14!white}\begin{tabular}{@{}c@{}}1.9\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!16!white}\begin{tabular}{@{}c@{}}2.1\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/8}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{5/8}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.9\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.6\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{6/8}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.9\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{6/8}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}1.2\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/9}}\end{tabular} & \cellcolor{posgreen!13!white}\begin{tabular}{@{}c@{}}1.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/9}}\end{tabular} & \cellcolor{posgreen!18!white}\begin{tabular}{@{}c@{}}2.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{9/9}}\end{tabular} & \cellcolor{posgreen!16!white}\begin{tabular}{@{}c@{}}2.2\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{9/9}}\end{tabular} & \cellcolor{posgreen!10!white}\begin{tabular}{@{}c@{}}1.4\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/9}}\end{tabular} & \cellcolor{posgreen!26!white}\begin{tabular}{@{}c@{}}\textbf{19.6\%}\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/9}}\end{tabular} \\
+\textbf{2026} & \cellcolor{posgreen!28!white}\begin{tabular}{@{}c@{}}3.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{9/9}}\end{tabular} & \cellcolor{posgreen!17!white}\begin{tabular}{@{}c@{}}2.3\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/9}}\end{tabular} & \cellcolor{posgreen!30!white}\begin{tabular}{@{}c@{}}4.1\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/9}}\end{tabular} & \cellcolor{posgreen!31!white}\begin{tabular}{@{}c@{}}4.1\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/9}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}1.1\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/9}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.4\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/9}}\end{tabular} & \cellcolor{posgreen!16!white}\begin{tabular}{@{}c@{}}2.2\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/9}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{6/9}}\end{tabular} & \cellcolor{posgreen!7!white}\begin{tabular}{@{}c@{}}1.0\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{negred!6!white}\begin{tabular}{@{}c@{}}-0.2\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{5/7}}\end{tabular} & \textcolor{mutedtext}{--} & \textcolor{mutedtext}{--} & \cellcolor{posgreen!26!white}\begin{tabular}{@{}c@{}}\textbf{21.2\%}\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{9/9}}\end{tabular} \\
+\end{tabularx}
+\vspace{2pt}
+\par\noindent{\fontsize{6.4}{7.6}\selectfont\textcolor{mutedtext}{\textsuperscript{1}\,Simulated net monthly returns (6-month rebalanced target allocation; modeled with 0.50\% p.a. management fee and 20\% HWM performance fee; see Endnote 1). Sub-labels indicate positive vs. active underlying strategy sleeves ($n/N$) in each period.}}
+\end{tcolorbox}
+
+\vspace{0.75em}
+
+% --- PERFORMANCE & MARKET ANALYSIS PANELS ---
+\noindent
+\begin{tcolorbox}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{\footnotesize\strut Performance \& Risk (Simulated Net)\textsuperscript{3}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=4.5pt, right=4.5pt, top=2.5pt, bottom=2.5pt, colbacktitle=primary]
+\renewcommand{\arraystretch}{1.36}
+\setlength{\tabcolsep}{2.5pt}
+\scriptsize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l r r @{}}
+\rowcolor{primary!9!white}[0pt][0pt] \textbf{\textcolor{primary}{Metric}} & \textbf{\textcolor{primary}{Lazarus}} & \textbf{\textcolor{mutedtext}{S\&P 500}} \\
+\textbf{CAGR (Annualized)} & \textbf{20.01\%} & \textcolor{mutedtext}{11.65\%} \\
+\rowcolor{cardbg}[0pt][0pt] \textbf{Annualized Volatility} & 3.99\% & \textcolor{mutedtext}{15.61\%} \\
+\textbf{Proxy Sharpe ($r_f=0\%$)} & \textbf{4.62} & \textcolor{mutedtext}{0.79} \\
+\rowcolor{cardbg}[0pt][0pt] \textbf{Sortino / Calmar Ratio} & 17.70 / 8.45 & \textcolor{mutedtext}{1.29 / 0.58} \\
+\textbf{Maximum Drawdown} & \textbf{-2.37\%} & \textcolor{mutedtext}{-20.20\%} \\
+\rowcolor{cardbg}[0pt][0pt] \textbf{Positive Months} & 91.4\% & \textcolor{mutedtext}{60.3\%} \\
+\end{tabular*}
+\end{tcolorbox}\hfill
+\begin{tcolorbox}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{\footnotesize\strut Market Neutrality \& Equity Sensitivity\textsuperscript{3}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=4.5pt, right=4.5pt, top=2.5pt, bottom=2.5pt, colbacktitle=primary]
+\renewcommand{\arraystretch}{1.36}
+\setlength{\tabcolsep}{2.5pt}
+\scriptsize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l r @{}}
+\rowcolor{primary!9!white}[0pt][0pt] \textbf{\textcolor{primary}{Indicator (vs. S\&P 500)}} & \textbf{\textcolor{primary}{Estimate}} \\
+\textbf{Annualized Alpha ($t$-stat)} & \textbf{18.96\% (10.22)} \\
+\rowcolor{cardbg}[0pt][0pt] \textbf{Market Beta ($\beta_{\text{SPX}}$)} & \textbf{-0.04} \\
+\textbf{Correlation to S\&P 500} & -0.16 \\
+\rowcolor{cardbg}[0pt][0pt] \textbf{Upside / Downside Capture} & 0.37 / -0.48 \\
+\textbf{Crisis Hit Rate (SPX $<0$)} & \textbf{91.3\%} \\
+\rowcolor{cardbg}[0pt][0pt] \textbf{Track Record Length} & 58 Months \\
+\end{tabular*}
+\end{tcolorbox}
+
+\vspace{0.75em}
+
+% --- PRODUCT KEY TERMS & PARTIES PANELS (NO HYPHENATED LABELS!) ---
+\noindent
+\begin{tcolorbox}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{\footnotesize\strut Key Product Terms (Indicative)}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=4.5pt, right=4.5pt, top=2.5pt, bottom=2.5pt, colbacktitle=primary]
+\renewcommand{\arraystretch}{1.36}
+\setlength{\tabcolsep}{2.5pt}
+\scriptsize
+\begin{tabularx}{\textwidth}{l >{\raggedleft\arraybackslash}X}
+\rowcolor{cardbg} \textbf{Structure} & AMC (SSPA Code 1300) \\
+\textbf{ISIN / Valoren} & \textbf{CH1591479816} / 159147981 \\
+\rowcolor{cardbg} \textbf{Currency / Issue Date} & USD / 22 December 2026 \\
+\textbf{Min. Trade Size} & 100 Certs (USD 100 Issue Price) \\
+\rowcolor{cardbg} \textbf{Management Fee} & 0.00\% p.a. (2027); 0.50\% p.a. (from 2028) \\
+\textbf{Running Fee} & 0.50\% p.a. (min. USD 20,000 p.a.) \\
+\rowcolor{cardbg} \textbf{Performance Fee} & 20\% with High-Water Mark (quarterly) \\
+\textbf{Lock-Up / Liquidity} & 6m Lock-Up; Qtrly (60d notice) \\
+\end{tabularx}
+\end{tcolorbox}\hfill
+\begin{tcolorbox}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{\footnotesize\strut Parties \& Contact Information}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=4.5pt, right=4.5pt, top=2.5pt, bottom=2.5pt, colbacktitle=primary]
+\renewcommand{\arraystretch}{1.36}
+\setlength{\tabcolsep}{2.5pt}
+\scriptsize
+\begin{tabularx}{\textwidth}{l >{\raggedleft\arraybackslash}X}
+\rowcolor{cardbg} \textbf{Investment Manager} & \textbf{Athénée Investment SA} \\
+\textbf{Regulation / UID} & FINMA Reg. 1237 (SO-FIT) $\vert$ CHE-287.340.752 \\
+\rowcolor{cardbg} \textbf{Issuer / Calc. Agent} & AIS PCC Limited (Reg. 68802) \\
+\textbf{Custodian \& Broker} & Swissquote Bank Ltd (CH) \\
+\rowcolor{cardbg} \textbf{Paying Agent} & European Depositary Bank SA \\
+\textbf{Administrator} & Albecq Trust Company Ltd \\
+\rowcolor{cardbg} \textbf{Portfolio Manager} & Arthur Dhonneur \\
+\textbf{E-mail} & \href{mailto:arthur.dhonneur@athenee-investment.com}{arthur.dhonneur@athenee-investment.com} \\
+\end{tabularx}
+\end{tcolorbox}
+
+\vspace{0.45em}
+\noindent{\fontsize{6.6}{8.0}\selectfont\textcolor{mutedtext}{\textit{Note: Indicative summary qualified in its entirety by the Base Prospectus dated 29 June 2021 and Final Terms dated 22 December 2026, available free of charge from \href{mailto:Securitization@aisfg.com}{Securitization@aisfg.com} or Ath\'en\'ee Investment SA (\href{https://www.athenee-investment.com}{www.athenee-investment.com}).}}}
+
+\clearpage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% FINAL PAGE: IMPORTANT DISCLOSURES, RISK FACTORS & LEGAL NOTICE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\noindent
+\begin{minipage}[c]{0.68\textwidth}
+    {\fontsize{14}{17}\selectfont \bfseries \textcolor{primary}{Important Disclosures, Risk Factors \& Legal Notice}}\\[2pt]
+    {\footnotesize \bfseries \textcolor{accent}{Athénée Lazarus Alpha AMC (SSPA 1300)  $\vert$  ISIN: CH1591479816  $\vert$  Valoren: 159147981}}\\[2pt]
+    {\scriptsize \textcolor{mutedtext}{Marketing Material (Art. 68 FinSA)  $\vert$  As of Oct 2026  $\vert$  Strictly Confidential — Qualified Investors Only}}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.30\textwidth}
+    \raggedleft
+    \includegraphics[height=0.92cm, keepaspectratio]{athenee_logo.png}\\[1.5pt]
+    {\tiny \bfseries \textcolor{goldaccent}{IMPORTANT LEGAL DISCLOSURES}}
+\end{minipage}
+
+\vspace{0.22em}
+\noindent{\color{goldaccent}\rule{\textwidth}{1.3pt}}
+\vspace{0.45em}
+
+
+\begin{tcolorbox}[colback=cardbg, colframe=accent, boxrule=0.7pt, leftrule=3pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+\fontsize{6.8}{8.2}\selectfont\textcolor{primary}{%
+\textbf{IMPORTANT — MARKETING MATERIAL — NOT AN OFFER OR PROSPECTUS:} THIS DOCUMENT QUALIFIES AS MARKETING MATERIAL / ADVERTISING WITHIN THE MEANING OF ART. 68 OF THE SWISS FINANCIAL SERVICES ACT (\textbf{FinSA / FIDLEG}). IT DOES \textbf{NOT} CONSTITUTE A PROSPECTUS, A KEY INFORMATION DOCUMENT (KID), AN OFFER TO SELL, OR THE SOLICITATION OF AN OFFER TO BUY UNITS OR INTERESTS IN \textbf{ATH\'EN\'EE LAZARUS ALPHA} (ISIN: CH1591479816 / VALOREN: 159147981, THE ``\textbf{PRODUCT}'') OR ANY OTHER FINANCIAL INSTRUMENT. ANY INVESTMENT MAY BE MADE SOLELY ON THE BASIS OF THE OFFICIAL ISSUING DOCUMENTATION, COMPRISING THE BASE PROSPECTUS DATED 29 June 2021, THE FINAL TERMS DATED 22 December 2026 (AS AMENDED), AND THE ARTICLES OF INCORPORATION OF \textbf{AIS PCC LIMITED} (TOGETHER, THE ``\textbf{ISSUING DOCUMENTATION}''), WHICH ARE AVAILABLE FREE OF CHARGE FROM THE ISSUER (\href{mailto:Securitization@aisfg.com}{Securitization@aisfg.com}) OR THE INVESTMENT MANAGER. IN THE EVENT OF ANY DISCREPANCY BETWEEN THIS DOCUMENT AND THE ISSUING DOCUMENTATION, THE ISSUING DOCUMENTATION SHALL PREVAIL.%
+}
+\end{tcolorbox}
+
+\vspace{0.35em}
+{\fontsize{6.85}{8.25}\selectfont\color{primary}
+\textbf{1. Product Structure, Issuer \& Regulatory Status (Non-CISA / Non-Supervised Issuer).}
+The Product is an Actively Managed Certificate (\textbf{AMC}; Dynamic Tracker-Certificate, SSPA Code 1300) structured as a limited-recourse debt obligation linked synthetically to a notional, actively managed multi-strategy basket of underlying hedge fund sleeves and cash. \textbf{AMCs do not constitute collective investment schemes within the meaning of the Swiss Federal Act on Collective Investment Schemes (CISA / KAG) and are therefore neither governed by CISA nor subject to authorization or supervision by the Swiss Financial Market Supervisory Authority (FINMA).} Accordingly, holders of the Product do not benefit from the specific investor protections provided under CISA and bear full issuer/cell counterparty risk. The Issuer, \textbf{AIS PCC Limited} (Registration No. 68802), was incorporated on 15 February 2021 as a protected cell company limited by shares under the laws of Guernsey (registered office: Suite 6, Provident House, Havilland Street, St. Peter Port, GY1 2QE Guernsey). Under Guernsey law, each cell (including the \textit{Athénée Lazarus Alpha Protected Cell}) is a legally segregated protected cell of assets and liabilities. \textbf{IMPORTANT: AIS PCC Limited and its cells are neither licensed nor registered in Guernsey by the Guernsey Financial Services Commission (GFSC), nor supervised by FINMA or any other Swiss supervisory authority, and neither the GFSC nor FINMA has reviewed or approved the Product or this document.}
+
+\vspace{3.5pt}
+\textbf{2. Investment Manager \& Distributor.}
+This document has been prepared by \textbf{Athénée Investment SA} (Soci\'et\'e Anonyme under Swiss law; Swiss UID: \textbf{CHE-287.340.752}; Commercial Register of the Canton of Geneva; registered office: Quai des Bergues 23, CH-1201 Geneva, Switzerland; \href{https://www.athenee-investment.com}{www.athenee-investment.com}), acting as Investment Manager and Distributor of the Product. Athénée Investment SA is authorised as an independent asset manager by \textbf{FINMA} (Registration No. 1237) pursuant to the Swiss Federal Act on Financial Institutions (\textbf{FinIA / FINIG}) and is subject to ongoing prudential supervision by \textbf{SO-FIT} (\textit{Organisme de Surveillance pour Interm\'ediaires Financiers \& Trustees}). Regulatory authorisation does not imply endorsement of the Product or any particular level of skill, training, or future investment performance.
+
+\vspace{3.5pt}
+\textbf{3. Confidentiality, No Advice, Fee Transparency \& Conflicts of Interest.}
+This document is strictly confidential, intended exclusively for the original recipient, and may not be reproduced, forwarded, or distributed (in whole or in part) without prior written consent. Nothing herein constitutes investment, legal, accounting, regulatory, or tax advice, or a personal recommendation regarding suitability or appropriateness. Prospective investors should review the Issuing Documentation carefully and consult independent legal, tax, and financial advisors before investing. Pursuant to Art. 26 FinSA, applicable Product fees (Structuring Fee, Running Fee, Management Fee, Performance Fee with High-Water Mark, brokerage/custody costs, and secondary market spreads) and any distribution remuneration or retrocessions are disclosed in the Final Terms and client agreements. The Issuer, Investment Manager, and their respective affiliates, directors, or employees may hold interests in, act as counterparty or service provider to, or maintain commercial relationships with entities referenced in connection with the Product.
+
+\vspace{3.5pt}
+\textbf{4. Hypothetical / Simulated Backtest Performance, Forward-Looking Statements \& Third-Party Data.}
+\textbf{Prior or simulated performance is not indicative of, nor a guarantee of, future results.} Performance figures shown prior to the Product's Issue Date (22 December 2026) represent \textbf{hypothetical, backtested, simulated results} of a model target portfolio of 9 underlying hedge fund strategies (rebalanced semi-annually to target weights, with pro-rata reweighting across available sleeves in earlier periods where inception dates differ). Simulated performance has inherent material limitations: it is constructed with the benefit of hindsight, does not reflect actual trading, and cannot fully account for execution slippage, liquidity gates, subscription/redemption lags, currency hedging costs, custody/brokerage fees, structuring/running fees (USD 9,000 structuring fee and 0.50\% p.a. running fee, min. USD 20,000 p.a.), or tracking errors. Actual investor returns may differ materially. Certain underlying return data is sourced from third-party fund managers believed to be reliable, is unaudited, and is provided ``as is'' without representation or warranty as to accuracy or completeness. Target returns, volatility, and drawdown figures are forward-looking objectives—not guarantees—and actual results may vary materially.
+
+\vspace{3.5pt}
+\textbf{5. Key Risk Factors.}
+An investment in the Product is speculative, involves a \textbf{high degree of risk}, is \textbf{not principal-protected}, and in a worst-case scenario holders may \textbf{lose their entire invested capital} (the Redemption Amount may be as low as zero). Principal risks include, without limitation: (i) \textbf{Market, Credit \& Liquidity Risk} of the Underlying-Components; (ii) \textbf{Issuer / Counterparty Risk} (holders have no direct legal title to underlying real assets and hold only a limited-recourse contractual claim against the relevant protected cell of AIS PCC Limited); (iii) \textbf{Leverage, Derivatives \& Asset-Class Risk} (underlying strategies and/or the Investment Strategy may deploy leverage up to 500\%, short-selling, futures, options, OTC swaps, FX, commodities, and digital assets, which can magnify losses and trigger margin calls); (iv) \textbf{Illiquidity, Lock-Up \& Transfer Restrictions} (the Product is not listed on any exchange, carries a \textbf{6-month lock-up} from the Issue Date, offers quarterly secondary-market liquidity strictly on a best-effort basis with 60-day prior notice and an indicative 0.50\% bid-offer spread under normal conditions, and units may only be sold back to the Issuer; underlying illiquidity may result in deferred or modified redemption); (v) \textbf{Discretionary Management \& Termination Risk} (dependency on the continued services and discretionary allocation decisions of the Investment Manager; right of the Issuer or Investment Manager to terminate the Product early); and (vi) \textbf{Tax \& Regulatory Risk}. Please refer to Chapter II of the Base Prospectus for a full description of risk factors.
+
+\vspace{3.5pt}
+\textbf{6. Benchmarks \& Index Comparisons.}
+References to the S\&P 500 Index (``SPX'') are included strictly for informational purposes to illustrate broad equity market trends. The Product does not seek to track any benchmark; its holdings, risk profile, cash allocation, and volatility differ fundamentally from equity indices. Indices are unmanaged, do not reflect fees or expenses, and cannot be invested in directly.
+
+\vspace{3.5pt}
+\textbf{7. Private Placement, Selling Restrictions \& Governing Law.}
+The Product is distributed strictly by way of \textbf{private placement} and may not be issued to more than \textbf{50 investors}; public distribution is strictly prohibited. \textbf{Switzerland:} In and from Switzerland, the Product may be offered or sold exclusively to \textbf{Institutional and Professional Clients} under FinSA and \textbf{Qualified Investors} pursuant to Art. 10 para. 3 and 3ter CISA. \textbf{Restricted Jurisdictions:} Neither this document nor the Product may be offered, sold, distributed, or subscribed in or to persons located in or residents/nationals of: the \textbf{United States of America (including U.S. Persons)}, \textbf{United Kingdom}, \textbf{Canada}, \textbf{Cayman Islands}, \textbf{Guernsey}, \textbf{Russian Federation}, \textbf{Belarus}, \textbf{Ukraine}, \textbf{Iran}, \textbf{North Korea}, \textbf{Syria}, \textbf{Myanmar}, \textbf{Venezuela}, \textbf{Yemen}, Albania, Barbados, Cambodia, Colombia, Haiti, Jamaica, Nicaragua, Pakistan, Vanuatu, \textbf{all African countries except Mauritius and South Africa}, \textbf{all Commonwealth of Independent States (CIS) countries}, or any person, entity, or jurisdiction subject to sanctions imposed by \textbf{OFAC}, the \textbf{UN Security Council}, the \textbf{European Union}, \textbf{UK HMT}, \textbf{Guernsey}, or \textbf{Swiss SECO}. \textbf{Governing Law \& Jurisdiction:} Swiss law (excluding PILA and CISG); exclusive place of jurisdiction is the Courts of Geneva, Switzerland.\par
+}
+
+\vspace{0.45em}
+\begin{tcolorbox}[colback=white, colframe=cardborder, title=\textbf{\scriptsize\strut Endnotes \& Quantitative Methodology}, fonttitle=\sffamily\bfseries\scriptsize\color{primary}, arc=3pt, boxrule=0.7pt, toptitle=2.5pt, bottomtitle=2.5pt, left=6pt, right=6pt, top=3pt, bottom=3pt, colbacktitle=cardbg]
+{\fontsize{6.4}{7.6}\selectfont\color{primary}
+\begin{enumerate}[leftmargin=1.2em, itemsep=1.2pt, topsep=0pt, parsep=0pt]
+    \item \textbf{Simulated Net Returns \& Fee Schedule:} Backtested monthly returns reflect 6-month rebalancing to initial target allocations across available underlying sleeves (reweighted pro-rata to 100\% where historical track records start later), simulated using a modeled 0.50\% p.a. management fee and 20\% performance fee above a High-Water Mark. Official Termsheet AMC fees: Management Fee 0.00\% p.a. (2027); 0.50\% p.a. (from 2028); Running Fee 0.50\% p.a. (min. USD 20,000 p.a.); Performance Fee 20\% with High-Water Mark (quarterly); Structuring Fee USD 9,000 (one-time on Issue Date); plus underlying broker/custody fees.
+    \item \textbf{Breadth Indicators ($n/N$):} Sub-labels in the monthly matrix denote the count of underlying strategy sleeves posting positive returns ($n$) out of total active sleeves with reported data ($N$) during that month or calendar year.
+    \item \textbf{Statistical Definitions:} CAGR is geometric annualized return $(\prod(1+r_t))^{12/T}-1$; Ann. Vol is $\hat{\sigma}_m\sqrt{12}$; Proxy Sharpe assumes $r_f = 0\%$ ($\bar{r}_{\text{ann}} / \sigma_{\text{ann}}$); Sortino uses downside deviation below 0\%; MDD is peak-to-trough compounded drawdown; Calmar is $\text{CAGR}/|\text{MDD}|$. OLS Alpha ($\alpha_{\text{ann}} = 12\alpha_m$) and Beta ($\beta$) are estimated against monthly S\&P 500 returns.
+    \item \textbf{Benchmark \& Underlying Sleeve Data:} Portfolio-level simulations reflect the common analysis window shown on Page 1 (with documented target leverage/financing adjustments on underlying sleeves where applicable). Full sleeve-level diagnostics are available in the institutional factsheet upon request.
+\end{enumerate}\par
+}
+\end{tcolorbox}
+
+
+\end{document}
