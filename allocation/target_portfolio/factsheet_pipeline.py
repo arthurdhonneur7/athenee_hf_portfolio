@@ -20,15 +20,19 @@ Outputs generated per run (with unified sortable timestamp YYYYMMDD_HHMMSS):
                  Product Key Terms & Parties Overview
        - Page 2: Important Disclosures, Risk Factors, Selling Restrictions & Legal Notice
 
-Archiving & Distribution:
+Archiving & Distribution (Symmetrical Local & Google Drive Structure):
   - Local working directories: `report/lazarus/` and `report/lazarus_admin/`
-  - Separated local history archive: `report/factsheet_history/`
-      ├── factsheet/Athenee_Lazarus_Alpha_Factsheet_<TIMESTAMP>.pdf
-      ├── one_pager/Athenee_Lazarus_Alpha_Factsheet_OnePager_<TIMESTAMP>.pdf
-      └── run_log.csv
-  - Google Drive sync (timestamped, renamed from `presentation_technicals` to `factsheet`):
-      - `Athenee_Lazarus_Alpha_Factsheet_<TIMESTAMP>.pdf`
-      - `Athenee_Lazarus_Alpha_Factsheet_OnePager_<TIMESTAMP>.pdf`
+  - Local history archive (`report/factsheet_history/`) & Google Drive (`Presentation_Final_Product/`):
+      ├── latest/
+      │   ├── Athenee_Lazarus_Alpha_Factsheet.pdf
+      │   └── Athenee_Lazarus_Alpha_Factsheet_OnePager.pdf
+      ├── history/
+      │   ├── factsheet/Athenee_Lazarus_Alpha_Factsheet_<TIMESTAMP>.pdf
+      │   └── one_pager/Athenee_Lazarus_Alpha_Factsheet_OnePager_<TIMESTAMP>.pdf
+      ├── logs/
+      │   ├── run_log.csv
+      │   └── run_<TIMESTAMP>.json
+      └── legacy_archive/   (Google Drive: non-destructive archive of old loose files)
 
 Compliance Note (IMA Clause 6.1(f) & Distribution Agreement Clause 6):
   Prior written/email approval from the Issuer (AIS PCC Limited) is required before
@@ -38,6 +42,7 @@ Compliance Note (IMA Clause 6.1(f) & Distribution Agreement Clause 6):
 from __future__ import annotations
 
 import csv
+import json
 import os
 import shutil
 import subprocess
@@ -120,11 +125,10 @@ PRODUCT_METADATA: Dict[str, str] = {
     "issue_date": "22 December 2026",
     "maturity": "Open-ended (Not Listed / Private Placement)",
     "lock_up": "6 months from Issue Date",
-    "liquidity": "Quarterly (best-effort, 60-day notice, 0.50% spread)",
+    "liquidity": "Quarterly (best-effort, 60-day notice, 25 bps buy/sell)",
     "management_fee": "0.00% p.a. (2027); 0.50% p.a. (from 2028)",
-    "running_fee": "0.50% p.a. (min. USD 20,000 p.a.)",
+    "running_fee": "0.50% p.a.",
     "performance_fee": "20% with High-Water Mark (quarterly)",
-    "structuring_fee": "USD 9,000 (one-time on Issue Date)",
     "leverage_cap": "Up to 500% (per Termsheet)",
     "issuer": "AIS PCC Limited (Reg. No. 68802, Guernsey)",
     "issuer_cell": "Athénée Lazarus Alpha Protected Cell",
@@ -481,6 +485,8 @@ def format_stats_dict(raw: Dict[str, Any]) -> Dict[str, Any]:
         "Crisis Hit Rate": f"{raw['crisis_hit']:.1f}%" if pd.notna(raw.get("crisis_hit")) else "--",
         "Up Capture": num(raw.get("up_capture")),
         "Down Capture": num(raw.get("down_capture")),
+        "Alpha": pct(raw.get("alpha")),
+        "Alpha t-stat": num(raw.get("alpha_t")),
         "Alpha (t-stat)": alpha_str,
         "Beta": num(raw.get("beta")),
         "Corr SP500": num(raw.get("corr")),
@@ -1108,7 +1114,7 @@ def _build_legal_appendix_page(
     endnote_4 = (
         "Strategy-level metrics on Page 3 cover each sleeve's full available history in the Ath\\'en\\'ee database (with documented target leverage/financing adjustments where applicable); portfolio-level simulations reflect the common analysis window shown on Page 1."
         if is_full_factsheet
-        else "Portfolio-level simulations reflect the common analysis window shown on Page 1 (with documented target leverage/financing adjustments on underlying sleeves where applicable). Full sleeve-level diagnostics are available in the institutional factsheet upon request."
+        else "Portfolio-level simulations reflect the common analysis window shown on Page 1 (with documented target leverage/financing adjustments on underlying sleeves where applicable). Full sleeve-level diagnostics are available in the full factsheet upon request."
     )
 
     return rf"""\clearpage
@@ -1134,15 +1140,15 @@ This document has been prepared by \textbf{{{escape_latex(meta['investment_manag
 
 \vspace{{3.5pt}}
 \textbf{{3. Confidentiality, No Advice, Fee Transparency \& Conflicts of Interest.}}
-This document is strictly confidential, intended exclusively for the original recipient, and may not be reproduced, forwarded, or distributed (in whole or in part) without prior written consent. Nothing herein constitutes investment, legal, accounting, regulatory, or tax advice, or a personal recommendation regarding suitability or appropriateness. Prospective investors should review the Issuing Documentation carefully and consult independent legal, tax, and financial advisors before investing. Pursuant to Art. 26 FinSA, applicable Product fees (Structuring Fee, Running Fee, Management Fee, Performance Fee with High-Water Mark, brokerage/custody costs, and secondary market spreads) and any distribution remuneration or retrocessions are disclosed in the Final Terms and client agreements. The Issuer, Investment Manager, and their respective affiliates, directors, or employees may hold interests in, act as counterparty or service provider to, or maintain commercial relationships with entities referenced in connection with the Product.
+This document is strictly confidential, intended exclusively for the original recipient, and may not be reproduced, forwarded, or distributed (in whole or in part) without prior written consent. Nothing herein constitutes investment, legal, accounting, regulatory, or tax advice, or a personal recommendation regarding suitability or appropriateness. Prospective investors should review the Issuing Documentation carefully and consult independent legal, tax, and financial advisors before investing. Pursuant to Art. 26 FinSA, applicable Product fees (Running Fee, Management Fee, Performance Fee with High-Water Mark, brokerage/custody costs, and secondary market spreads) and any distribution remuneration or retrocessions are disclosed in the Final Terms and client agreements. The Issuer, Investment Manager, and their respective affiliates, directors, or employees may hold interests in, act as counterparty or service provider to, or maintain commercial relationships with entities referenced in connection with the Product.
 
 \vspace{{3.5pt}}
 \textbf{{4. Hypothetical / Simulated Backtest Performance, Forward-Looking Statements \& Third-Party Data.}}
-\textbf{{Prior or simulated performance is not indicative of, nor a guarantee of, future results.}} Performance figures shown prior to the Product's Issue Date ({escape_latex(meta['issue_date'])}) represent \textbf{{hypothetical, backtested, simulated results}} of a model target portfolio of {n_strategies} underlying hedge fund strategies (rebalanced semi-annually to target weights, with pro-rata reweighting across available sleeves in earlier periods where inception dates differ). Simulated performance has inherent material limitations: it is constructed with the benefit of hindsight, does not reflect actual trading, and cannot fully account for execution slippage, liquidity gates, subscription/redemption lags, currency hedging costs, custody/brokerage fees, structuring/running fees (USD 9,000 structuring fee and 0.50\% p.a. running fee, min. USD 20,000 p.a.), or tracking errors. Actual investor returns may differ materially. Certain underlying return data is sourced from third-party fund managers believed to be reliable, is unaudited, and is provided ``as is'' without representation or warranty as to accuracy or completeness. Target returns, volatility, and drawdown figures are forward-looking objectives—not guarantees—and actual results may vary materially.
+\textbf{{Prior or simulated performance is not indicative of, nor a guarantee of, future results.}} Performance figures shown prior to the Product's Issue Date ({escape_latex(meta['issue_date'])}) represent \textbf{{hypothetical, backtested, simulated results}} of a model target portfolio of {n_strategies} underlying hedge fund strategies (rebalanced semi-annually to target weights, with pro-rata reweighting across available sleeves in earlier periods where inception dates differ). Simulated performance has inherent material limitations: it is constructed with the benefit of hindsight, does not reflect actual trading, and cannot fully account for execution slippage, liquidity gates, subscription/redemption lags, currency hedging costs, custody/brokerage fees, running fees ({escape_latex(meta['running_fee'])}), or tracking errors. Actual investor returns may differ materially. Certain underlying return data is sourced from third-party fund managers believed to be reliable, is unaudited, and is provided ``as is'' without representation or warranty as to accuracy or completeness. Target returns, volatility, and drawdown figures are forward-looking objectives—not guarantees—and actual results may vary materially.
 
 \vspace{{3.5pt}}
 \textbf{{5. Key Risk Factors.}}
-An investment in the Product is speculative, involves a \textbf{{high degree of risk}}, is \textbf{{not principal-protected}}, and in a worst-case scenario holders may \textbf{{lose their entire invested capital}} (the Redemption Amount may be as low as zero). Principal risks include, without limitation: (i) \textbf{{Market, Credit \& Liquidity Risk}} of the Underlying-Components; (ii) \textbf{{Issuer / Counterparty Risk}} (holders have no direct legal title to underlying real assets and hold only a limited-recourse contractual claim against the relevant protected cell of AIS PCC Limited); (iii) \textbf{{Leverage, Derivatives \& Asset-Class Risk}} (underlying strategies and/or the Investment Strategy may deploy leverage up to 500\%, short-selling, futures, options, OTC swaps, FX, commodities, and digital assets, which can magnify losses and trigger margin calls); (iv) \textbf{{Illiquidity, Lock-Up \& Transfer Restrictions}} (the Product is not listed on any exchange, carries a \textbf{{6-month lock-up}} from the Issue Date, offers quarterly secondary-market liquidity strictly on a best-effort basis with 60-day prior notice and an indicative 0.50\% bid-offer spread under normal conditions, and units may only be sold back to the Issuer; underlying illiquidity may result in deferred or modified redemption); (v) \textbf{{Discretionary Management \& Termination Risk}} (dependency on the continued services and discretionary allocation decisions of the Investment Manager; right of the Issuer or Investment Manager to terminate the Product early); and (vi) \textbf{{Tax \& Regulatory Risk}}. Please refer to Chapter II of the Base Prospectus for a full description of risk factors.
+An investment in the Product is speculative, involves a \textbf{{high degree of risk}}, is \textbf{{not principal-protected}}, and in a worst-case scenario holders may \textbf{{lose their entire invested capital}} (the Redemption Amount may be as low as zero). Principal risks include, without limitation: (i) \textbf{{Market, Credit \& Liquidity Risk}} of the Underlying-Components; (ii) \textbf{{Issuer / Counterparty Risk}} (holders have no direct legal title to underlying real assets and hold only a limited-recourse contractual claim against the relevant protected cell of AIS PCC Limited); (iii) \textbf{{Leverage, Derivatives \& Asset-Class Risk}} (underlying strategies and/or the Investment Strategy may deploy leverage up to 500\%, short-selling, futures, options, OTC swaps, FX, commodities, and digital assets, which can magnify losses and trigger margin calls); (iv) \textbf{{Illiquidity, Lock-Up \& Transfer Restrictions}} (the Product is not listed on any exchange, carries a \textbf{{6-month lock-up}} from the Issue Date, offers quarterly secondary-market liquidity strictly on a best-effort basis with 60-day prior notice and an indicative 25 bps spread per side (0.25\% buying / 0.25\% selling) under normal conditions, and units may only be sold back to the Issuer; underlying illiquidity may result in deferred or modified redemption); (v) \textbf{{Discretionary Management \& Termination Risk}} (dependency on the continued services and discretionary allocation decisions of the Investment Manager; right of the Issuer or Investment Manager to terminate the Product early); and (vi) \textbf{{Tax \& Regulatory Risk}}. Please refer to Chapter II of the Base Prospectus for a full description of risk factors.
 
 \vspace{{3.5pt}}
 \textbf{{6. Benchmarks \& Index Comparisons.}}
@@ -1157,7 +1163,7 @@ The Product is distributed strictly by way of \textbf{{private placement}} and m
 \begin{{tcolorbox}}[colback=white, colframe=cardborder, title=\textbf{{\scriptsize\strut Endnotes \& Quantitative Methodology}}, fonttitle=\sffamily\bfseries\scriptsize\color{{primary}}, arc=3pt, boxrule=0.7pt, toptitle=2.5pt, bottomtitle=2.5pt, left=6pt, right=6pt, top=3pt, bottom=3pt, colbacktitle=cardbg]
 {{\fontsize{{6.4}}{{7.6}}\selectfont\color{{primary}}
 \begin{{enumerate}}[leftmargin=1.2em, itemsep=1.2pt, topsep=0pt, parsep=0pt]
-    \item \textbf{{Simulated Net Returns \& Fee Schedule:}} Backtested monthly returns reflect 6-month rebalancing to initial target allocations across available underlying sleeves (reweighted pro-rata to 100\% where historical track records start later), simulated using {sim_fee_desc}. Official Termsheet AMC fees: Management Fee {escape_latex(meta['management_fee'])}; Running Fee {escape_latex(meta['running_fee'])}; Performance Fee {escape_latex(meta['performance_fee'])}; Structuring Fee {escape_latex(meta['structuring_fee'])}; plus underlying broker/custody fees.
+    \item \textbf{{Simulated Net Returns \& Fee Schedule:}} Backtested monthly returns reflect 6-month rebalancing to initial target allocations across available underlying sleeves (reweighted pro-rata to 100\% where historical track records start later), simulated using {sim_fee_desc}. Official Termsheet AMC fees: Management Fee {escape_latex(meta['management_fee'])}; Running Fee {escape_latex(meta['running_fee'])}; Performance Fee {escape_latex(meta['performance_fee'])}; plus underlying broker/custody fees.
     \item \textbf{{Breadth Indicators ($n/N$):}} Sub-labels in the monthly matrix denote the count of underlying strategy sleeves posting positive returns ($n$) out of total active sleeves with reported data ($N$) during that month or calendar year.
     \item \textbf{{Statistical Definitions:}} CAGR is geometric annualized return $(\prod(1+r_t))^{{12/T}}-1$; Ann. Vol is $\hat{{\sigma}}_m\sqrt{{12}}$; Proxy Sharpe assumes $r_f = 0\%$ ($\bar{{r}}_{{\text{{ann}}}} / \sigma_{{\text{{ann}}}}$); Sortino uses downside deviation below 0\%; MDD is peak-to-trough compounded drawdown; Calmar is $\text{{CAGR}}/|\text{{MDD}}|$. OLS Alpha ($\alpha_{{\text{{ann}}}} = 12\alpha_m$) and Beta ($\beta$) are estimated against monthly S\&P 500 returns.
     \item \textbf{{Benchmark \& Underlying Sleeve Data:}} {endnote_4}
@@ -1199,7 +1205,7 @@ def build_full_factsheet_latex(
     total_alloc = sum(allocations.values())
 
     preamble = _latex_preamble(
-        doc_title=f"{m['product_name']} — Institutional Factsheet",
+        doc_title=f"{m['product_name']} — Factsheet",
         generated_str=generated_str,
         as_of_str=as_of_str,
     )
@@ -1214,7 +1220,7 @@ def build_full_factsheet_latex(
             f"\\textbf{{As of:}} {escape_latex(as_of_str)}"
         ),
         logo_rel_path=logo_rel_path,
-        right_tag="INSTITUTIONAL FACTSHEET",
+        right_tag="FACTSHEET",
         compact=False,
     )
 
@@ -1232,8 +1238,8 @@ def build_full_factsheet_latex(
     s = strat_stats_fmt
     b = sp500_stats_fmt
     stats_panels = rf"""\noindent
-\begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Performance \& Risk Statistics (Simulated Net)\textsuperscript{{3}}}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3pt, bottomtitle=3pt, left=4pt, right=4pt, top=1.5pt, bottom=1.5pt, colbacktitle=primary]
-\renewcommand{{\arraystretch}}{{1.20}}
+\begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Performance \& Risk Statistics (Simulated Net)\textsuperscript{{3}}}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3pt, bottomtitle=3pt, left=4.5pt, right=4.5pt, top=1.5pt, bottom=1.5pt, colbacktitle=primary]
+\renewcommand{{\arraystretch}}{{1.22}}
 \setlength{{\tabcolsep}}{{2.5pt}}
 \scriptsize
 \begin{{tabular*}}{{\textwidth}}{{@{{\extracolsep{{\fill}}}} l r r @{{}}}}
@@ -1247,8 +1253,8 @@ def build_full_factsheet_latex(
 \textbf{{Best / Worst Month}} & {escape_latex(s.get('Best Month', '--'))} / {escape_latex(s.get('Worst Month', '--'))} & \textcolor{{mutedtext}}{{{escape_latex(b.get('Best Month', '--'))} / {escape_latex(b.get('Worst Month', '--'))}}} \\
 \end{{tabular*}}
 \end{{tcolorbox}}\hfill
-\begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Market Neutrality \& Equity Sensitivity (vs. S\&P 500)\textsuperscript{{3}}}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3pt, bottomtitle=3pt, left=4pt, right=4pt, top=1.5pt, bottom=1.5pt, colbacktitle=primary]
-\renewcommand{{\arraystretch}}{{1.20}}
+\begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Market Neutrality \& Equity Sensitivity (vs. S\&P 500)\textsuperscript{{3}}}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3pt, bottomtitle=3pt, left=4.5pt, right=4.5pt, top=1.5pt, bottom=1.5pt, colbacktitle=primary]
+\renewcommand{{\arraystretch}}{{1.22}}
 \setlength{{\tabcolsep}}{{2.5pt}}
 \scriptsize
 \begin{{tabular*}}{{\textwidth}}{{@{{\extracolsep{{\fill}}}} l r @{{}}}}
@@ -1367,13 +1373,13 @@ def build_full_factsheet_latex(
 }}
 \end{{tcolorbox}}
 
-\vspace{{0.45em}}
+\vspace{{0.48em}}
 {monthly_box}
 
-\vspace{{0.48em}}
+\vspace{{0.50em}}
 {stats_panels}
 
-\vspace{{0.48em}}
+\vspace{{0.50em}}
 \begin{{center}}
     \includegraphics[width=\textwidth, height=0.295\textheight, keepaspectratio]{{combined_growth_worst20_sp500.pdf}}
 \end{{center}}
@@ -1408,15 +1414,15 @@ def build_full_factsheet_latex(
 \rowcolor{{cardbg}} \textbf{{Legal Structure}} & {escape_latex(m['sspa_type'])} \\
 \textbf{{ISIN / Valoren}} & \textbf{{{escape_latex(m['isin'])}}} / {escape_latex(m['valoren'])} \\
 \rowcolor{{cardbg}} \textbf{{Currency / Issue Price}} & {escape_latex(m['currency'])} / {escape_latex(m['issue_price'])} \\
-\textbf{{Issue Date / Maturity}} & {escape_latex(m['issue_date'])} / Open-ended \\
-\rowcolor{{cardbg}} \textbf{{Offering Type}} & Private Placement (Not Listed; max. 50) \\
-\textbf{{Min. Trade Size}} & {escape_latex(m['min_trade_size'])} \\
-\rowcolor{{cardbg}} \textbf{{Lock-Up Period}} & {escape_latex(m['lock_up'])} \\
-\textbf{{Secondary Liquidity}} & {escape_latex(m['liquidity'])} \\
-\rowcolor{{cardbg}} \textbf{{Management Fee}} & {escape_latex(m['management_fee'])} \\
-\textbf{{Running Fee}} & {escape_latex(m['running_fee'])} \\
-\rowcolor{{cardbg}} \textbf{{Performance Fee}} & {escape_latex(m['performance_fee'])} \\
-\textbf{{Structuring Fee}} & {escape_latex(m['structuring_fee'])} \\
+\textbf{{Issue Size}} & Up to USD 10M (reopening clause) \\
+\rowcolor{{cardbg}} \textbf{{Issue Date / Maturity}} & {escape_latex(m['issue_date'])} / Open-ended \\
+\textbf{{Offering Type}} & Private Placement (Not Listed; max. 50) \\
+\rowcolor{{cardbg}} \textbf{{Min. Trade Size}} & {escape_latex(m['min_trade_size'])} \\
+\textbf{{Lock-Up Period}} & {escape_latex(m['lock_up'])} \\
+\rowcolor{{cardbg}} \textbf{{Secondary Liquidity}} & {escape_latex(m['liquidity'])} \\
+\textbf{{Management Fee}} & {escape_latex(m['management_fee'])} \\
+\rowcolor{{cardbg}} \textbf{{Running Fee}} & {escape_latex(m['running_fee'])} \\
+\textbf{{Performance Fee}} & {escape_latex(m['performance_fee'])} \\
 \end{{tabularx}}
 \end{{tcolorbox}}\hfill
 \begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Parties, Service Providers \& Governance}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=4.5pt, right=4.5pt, top=2pt, bottom=2pt, colbacktitle=primary]
@@ -1665,7 +1671,7 @@ def build_one_pager_factsheet_latex(
 \rowcolor{{cardbg}} \textbf{{Management Fee}} & {escape_latex(m['management_fee'])} \\
 \textbf{{Running Fee}} & {escape_latex(m['running_fee'])} \\
 \rowcolor{{cardbg}} \textbf{{Performance Fee}} & {escape_latex(m['performance_fee'])} \\
-\textbf{{Lock-Up / Liquidity}} & 6m Lock-Up; Qtrly (60d notice) \\
+\textbf{{Lock-Up / Liquidity}} & 6m Lock-Up; Qtrly (60d, 25 bps/side) \\
 \end{{tabularx}}
 \end{{tcolorbox}}\hfill
 \begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Parties \& Contact Information}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=4.5pt, right=4.5pt, top=2.5pt, bottom=2.5pt, colbacktitle=primary]
@@ -1727,86 +1733,211 @@ def compile_latex_pdf(tex_path: Path, clean_aux: bool = True) -> Path:
     return pdf_path
 
 
-def _archive_and_sync_pdf(
-    pdf_path: Path,
-    archive_subdir: Path,
-    archive_filename: str,
-    drive_dir: Optional[Path],
-    copy_to_drive: bool,
-) -> Tuple[Path, Optional[Path], str]:
-    """Copy compiled PDF to separated local history folder and optionally to Google Drive."""
-    archive_subdir.mkdir(parents=True, exist_ok=True)
-    archived_path = archive_subdir / archive_filename
-    shutil.copy2(pdf_path, archived_path)
-
-    drive_dest: Optional[Path] = None
-    drive_status = "skipped"
-    if copy_to_drive and drive_dir is not None:
-        try:
-            if drive_dir.exists():
-                drive_dest = drive_dir / archive_filename
-                shutil.copy2(pdf_path, drive_dest)
-                drive_status = "synced"
-            else:
-                drive_status = f"drive_dir_not_found ({drive_dir})"
-        except PermissionError as exc:
-            drive_status = f"permission_denied ({exc})"
-        except Exception as exc:
-            drive_status = f"failed ({exc})"
-
-    return archived_path, drive_dest, drive_status
+MANAGED_REPO_FOLDERS = {"latest", "history", "logs", "legacy_archive"}
+KNOWN_LEGACY_DRIVE_FILES = [
+    "presentation_technicals.pdf",
+    "presentation_one_pager.pdf",
+    "presentation.pdf",
+    "presentation_admin.pdf",
+]
 
 
-def _append_run_log(
-    history_dir: Path,
+def cleanup_legacy_drive_files(
+    drive_dir: Path | str = DEFAULT_GDRIVE_DIR,
+    extra_known_filenames: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """
+    Non-destructively tidy the root of the Google Drive folder by moving loose legacy files
+    (e.g., `presentation_technicals.pdf`, `presentation_one_pager.pdf`, or any other unmanaged
+    root items) into `<drive_dir>/legacy_archive/`.
+
+    Never deletes any user file. If macOS CloudStorage TCC blocks directory enumeration
+    (`os.listdir`), still checks and migrates known legacy filenames by exact path.
+    """
+    root = Path(drive_dir)
+    result: Dict[str, Any] = {
+        "moved": [],
+        "skipped_listing": False,
+        "status": "ok",
+    }
+    if not root.exists():
+        result["status"] = f"drive_dir_not_found ({root})"
+        return result
+
+    legacy_dir = root / "legacy_archive"
+    candidates: List[Path] = []
+
+    try:
+        for item in sorted(root.iterdir()):
+            if item.name.startswith(".") or item.name == "Icon\r":
+                continue
+            if item.name in MANAGED_REPO_FOLDERS:
+                continue
+            candidates.append(item)
+    except PermissionError:
+        result["skipped_listing"] = True
+        known = list(KNOWN_LEGACY_DRIVE_FILES) + list(extra_known_filenames or [])
+        for name in known:
+            p = root / name
+            try:
+                if p.exists():
+                    candidates.append(p)
+            except PermissionError:
+                pass
+
+    if candidates:
+        legacy_dir.mkdir(parents=True, exist_ok=True)
+        for src in candidates:
+            dst = legacy_dir / src.name
+            if dst.exists():
+                stem = dst.stem
+                suffix = dst.suffix
+                stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+                dst = legacy_dir / f"{stem}_archived_{stamp}{suffix}"
+            try:
+                shutil.move(str(src), str(dst))
+                result["moved"].append(src.name)
+            except Exception as exc:
+                result["status"] = f"partial_error ({src.name}: {exc})"
+
+    return result
+
+
+def _write_structured_repository(
+    repo_root: Path,
+    full_pdf_path: Path,
+    one_pager_pdf_path: Path,
     run_timestamp: str,
+    generated_str: str,
     as_of_str: str,
-    n_strategies: int,
+    period_str: str,
+    allocations: Dict[str, float],
     strat_stats_fmt: Dict[str, Any],
-    full_archive: Path,
-    one_pager_archive: Path,
-    drive_status_full: str,
-    drive_status_one_pager: str,
-) -> Path:
-    """Append an auditable row to `report/factsheet_history/run_log.csv`."""
-    history_dir.mkdir(parents=True, exist_ok=True)
-    log_path = history_dir / "run_log.csv"
+    sp500_stats_fmt: Dict[str, Any],
+    apply_fees: bool,
+    management_fee_annual: float,
+    performance_fee: float,
+) -> Dict[str, Path]:
+    """
+    Write the symmetrical institutional folder hierarchy to `repo_root` (used identically
+    for both local `report/factsheet_history/` and Google Drive `Presentation_Final_Product/`):
+      - latest/Athenee_Lazarus_Alpha_Factsheet.pdf
+      - latest/Athenee_Lazarus_Alpha_Factsheet_OnePager.pdf
+      - history/factsheet/Athenee_Lazarus_Alpha_Factsheet_<TIMESTAMP>.pdf
+      - history/one_pager/Athenee_Lazarus_Alpha_Factsheet_OnePager_<TIMESTAMP>.pdf
+      - logs/run_log.csv
+      - logs/run_<TIMESTAMP>.json
+    """
+    latest_dir = repo_root / "latest"
+    hist_fs_dir = repo_root / "history" / "factsheet"
+    hist_op_dir = repo_root / "history" / "one_pager"
+    logs_dir = repo_root / "logs"
+
+    for d in (latest_dir, hist_fs_dir, hist_op_dir, logs_dir):
+        d.mkdir(parents=True, exist_ok=True)
+
+    full_latest_name = "Athenee_Lazarus_Alpha_Factsheet.pdf"
+    op_latest_name = "Athenee_Lazarus_Alpha_Factsheet_OnePager.pdf"
+    full_hist_name = f"Athenee_Lazarus_Alpha_Factsheet_{run_timestamp}.pdf"
+    op_hist_name = f"Athenee_Lazarus_Alpha_Factsheet_OnePager_{run_timestamp}.pdf"
+
+    full_latest_dst = latest_dir / full_latest_name
+    op_latest_dst = latest_dir / op_latest_name
+    full_hist_dst = hist_fs_dir / full_hist_name
+    op_hist_dst = hist_op_dir / op_hist_name
+
+    shutil.copy2(full_pdf_path, full_latest_dst)
+    shutil.copy2(one_pager_pdf_path, op_latest_dst)
+    shutil.copy2(full_pdf_path, full_hist_dst)
+    shutil.copy2(one_pager_pdf_path, op_hist_dst)
+
+    # 1. Append to master CSV log inside `logs/run_log.csv`
+    log_csv_path = logs_dir / "run_log.csv"
     fieldnames = [
         "run_timestamp",
+        "generated_at",
         "data_as_of",
+        "window",
         "n_strategies",
         "cagr",
         "ann_vol",
         "proxy_sharpe",
         "mdd",
         "beta_spx",
-        "factsheet_archive_path",
-        "one_pager_archive_path",
-        "gdrive_factsheet_status",
-        "gdrive_one_pager_status",
+        "alpha_tstat",
+        "apply_fees",
+        "factsheet_file",
+        "one_pager_file",
     ]
-    write_header = not log_path.exists()
-    with open(log_path, "a", newline="", encoding="utf-8") as f:
+    write_header = not log_csv_path.exists()
+    with open(log_csv_path, "a", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         if write_header:
             writer.writeheader()
         writer.writerow(
             {
                 "run_timestamp": run_timestamp,
+                "generated_at": generated_str,
                 "data_as_of": as_of_str,
-                "n_strategies": n_strategies,
+                "window": period_str,
+                "n_strategies": len(allocations),
                 "cagr": strat_stats_fmt.get("CAGR", ""),
                 "ann_vol": strat_stats_fmt.get("Std", ""),
                 "proxy_sharpe": strat_stats_fmt.get("Proxy Sharpe", ""),
                 "mdd": strat_stats_fmt.get("MDD", ""),
                 "beta_spx": strat_stats_fmt.get("Beta", ""),
-                "factsheet_archive_path": str(full_archive),
-                "one_pager_archive_path": str(one_pager_archive),
-                "gdrive_factsheet_status": drive_status_full,
-                "gdrive_one_pager_status": drive_status_one_pager,
+                "alpha_tstat": strat_stats_fmt.get("Alpha (t-stat)", ""),
+                "apply_fees": apply_fees,
+                "factsheet_file": f"history/factsheet/{full_hist_name}",
+                "one_pager_file": f"history/one_pager/{op_hist_name}",
             }
         )
-    return log_path
+
+    # 2. Write complete per-run JSON audit manifest inside `logs/run_<TIMESTAMP>.json`
+    total_alloc = sum(allocations.values())
+    alloc_weights = {
+        k: round((v / total_alloc) * 100.0, 2) if total_alloc > 0 else 0.0
+        for k, v in allocations.items()
+    }
+    manifest = {
+        "run_timestamp": run_timestamp,
+        "generated_at": generated_str,
+        "product": {
+            "name": PRODUCT_METADATA["product_name"],
+            "isin": PRODUCT_METADATA["isin"],
+            "valoren": PRODUCT_METADATA["valoren"],
+            "issuer": PRODUCT_METADATA["issuer"],
+            "investment_manager": PRODUCT_METADATA["investment_manager"],
+        },
+        "data_window": period_str,
+        "data_as_of": as_of_str,
+        "fee_model": {
+            "apply_fees": apply_fees,
+            "management_fee_annual": management_fee_annual,
+            "performance_fee": performance_fee,
+        },
+        "allocations_usd_m": {k: float(v) for k, v in allocations.items()},
+        "allocations_weight_pct": alloc_weights,
+        "strategy_stats": strat_stats_fmt,
+        "benchmark_sp500_stats": sp500_stats_fmt,
+        "files": {
+            "latest_factsheet": f"latest/{full_latest_name}",
+            "latest_one_pager": f"latest/{op_latest_name}",
+            "archived_factsheet": f"history/factsheet/{full_hist_name}",
+            "archived_one_pager": f"history/one_pager/{op_hist_name}",
+        },
+    }
+    manifest_path = logs_dir / f"run_{run_timestamp}.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    return {
+        "latest_factsheet": full_latest_dst,
+        "latest_one_pager": op_latest_dst,
+        "history_factsheet": full_hist_dst,
+        "history_one_pager": op_hist_dst,
+        "run_log_csv": log_csv_path,
+        "run_manifest_json": manifest_path,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -1831,6 +1962,7 @@ def generate_all_factsheets(
     history_dir: Path | str = DEFAULT_HISTORY_DIR,
     drive_dir: Optional[Path | str] = DEFAULT_GDRIVE_DIR,
     copy_to_drive: bool = True,
+    organize_drive: bool = True,
     regenerate_charts: bool = True,
     product_metadata: Optional[Dict[str, str]] = None,
     run_timestamp: Optional[str] = None,
@@ -1958,58 +2090,80 @@ def generate_all_factsheets(
     one_pager_tex_path.write_text(one_pager_tex_str, encoding="utf-8")
     one_pager_pdf_path = compile_latex_pdf(one_pager_tex_path, clean_aux=True)
 
-    # 6. Timestamped Archiving (Local Separated History Folder + Google Drive)
-    full_archive_name = f"Athenee_Lazarus_Alpha_Factsheet_{ts}.pdf"
-    one_pager_archive_name = f"Athenee_Lazarus_Alpha_Factsheet_OnePager_{ts}.pdf"
-
-    full_archived, full_drive, full_drive_status = _archive_and_sync_pdf(
-        pdf_path=full_pdf_path,
-        archive_subdir=history_path / "factsheet",
-        archive_filename=full_archive_name,
-        drive_dir=gdrive_path,
-        copy_to_drive=copy_to_drive,
-    )
-    op_archived, op_drive, op_drive_status = _archive_and_sync_pdf(
-        pdf_path=one_pager_pdf_path,
-        archive_subdir=history_path / "one_pager",
-        archive_filename=one_pager_archive_name,
-        drive_dir=gdrive_path,
-        copy_to_drive=copy_to_drive,
-    )
-
-    log_path = _append_run_log(
-        history_dir=history_path,
+    # 6. Symmetrical Structured Archiving (Local History + Google Drive)
+    local_repo = _write_structured_repository(
+        repo_root=history_path,
+        full_pdf_path=full_pdf_path,
+        one_pager_pdf_path=one_pager_pdf_path,
         run_timestamp=ts,
+        generated_str=generated_str,
         as_of_str=as_of_str,
-        n_strategies=len(selected_funds),
+        period_str=period_str,
+        allocations=allocations,
         strat_stats_fmt=strat_fmt,
-        full_archive=full_archived,
-        one_pager_archive=op_archived,
-        drive_status_full=full_drive_status,
-        drive_status_one_pager=op_drive_status,
+        sp500_stats_fmt=sp500_fmt,
+        apply_fees=apply_fees,
+        management_fee_annual=management_fee_annual,
+        performance_fee=performance_fee,
     )
+
+    drive_repo: Optional[Dict[str, Path]] = None
+    drive_cleanup_info: Optional[Dict[str, Any]] = None
+    drive_status = "skipped"
+    if copy_to_drive and gdrive_path is not None:
+        try:
+            if gdrive_path.exists():
+                if organize_drive:
+                    drive_cleanup_info = cleanup_legacy_drive_files(gdrive_path)
+                drive_repo = _write_structured_repository(
+                    repo_root=gdrive_path,
+                    full_pdf_path=full_pdf_path,
+                    one_pager_pdf_path=one_pager_pdf_path,
+                    run_timestamp=ts,
+                    generated_str=generated_str,
+                    as_of_str=as_of_str,
+                    period_str=period_str,
+                    allocations=allocations,
+                    strat_stats_fmt=strat_fmt,
+                    sp500_stats_fmt=sp500_fmt,
+                    apply_fees=apply_fees,
+                    management_fee_annual=management_fee_annual,
+                    performance_fee=performance_fee,
+                )
+                drive_status = "synced"
+            else:
+                drive_status = f"drive_dir_not_found ({gdrive_path})"
+        except PermissionError as exc:
+            drive_status = f"permission_denied ({exc})"
+        except Exception as exc:
+            drive_status = f"failed ({exc})"
 
     print(f"[OK] Full Factsheet compiled:      {full_pdf_path}")
     print(f"[OK] One-Pager Factsheet compiled: {one_pager_pdf_path}")
-    print(f"[OK] Local history archived:       {full_archived}")
-    print(f"[OK] Local history archived:       {op_archived}")
-    print(f"[OK] Run log updated:              {log_path}")
-    print(f"[INFO] Google Drive (Factsheet):   {full_drive_status}")
-    print(f"[INFO] Google Drive (One-Pager):   {op_drive_status}")
+    print(f"[OK] Local latest & archive:       {local_repo['history_factsheet']}")
+    print(f"[OK] Local one-pager archive:      {local_repo['history_one_pager']}")
+    print(f"[OK] Local run log & manifest:     {local_repo['run_log_csv']}")
+    print(f"[INFO] Google Drive sync status:   {drive_status}")
+    if drive_repo is not None:
+        print(f"[OK] Drive latest factsheet:       {drive_repo['latest_factsheet']}")
+        print(f"[OK] Drive history factsheet:      {drive_repo['history_factsheet']}")
+        print(f"[OK] Drive run log & manifest:     {drive_repo['run_log_csv']}")
+    if drive_cleanup_info and drive_cleanup_info.get("moved"):
+        print(f"[OK] Moved legacy Drive files -> legacy_archive/: {drive_cleanup_info['moved']}")
+    elif drive_cleanup_info and drive_cleanup_info.get("skipped_listing"):
+        print("[INFO] Drive root listing restricted by macOS sandbox; run `factsheet_pipeline.cleanup_legacy_drive_files()` in Jupyter/Terminal to sweep any other unknown loose files into `legacy_archive/`.")
 
     return {
         "run_timestamp": ts,
         "full_pdf": full_pdf_path,
         "one_pager_pdf": one_pager_pdf_path,
-        "full_archive": full_archived,
-        "one_pager_archive": op_archived,
-        "full_drive": full_drive,
-        "one_pager_drive": op_drive,
-        "drive_status": {
-            "factsheet": full_drive_status,
-            "one_pager": op_drive_status,
-        },
-        "run_log": log_path,
+        "full_archive": local_repo["history_factsheet"],
+        "one_pager_archive": local_repo["history_one_pager"],
+        "local_repo": local_repo,
+        "drive_repo": drive_repo,
+        "drive_cleanup": drive_cleanup_info,
+        "drive_status": drive_status,
+        "run_log": local_repo["run_log_csv"],
         "strategy_stats": strat_fmt,
     }
 

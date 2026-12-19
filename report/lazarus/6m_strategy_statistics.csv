@@ -1,2 +1,2 @@
-,CAGR,Cum Return,Std,Proxy Sharpe,Sortino,MDD,Calmar,Pos Months,Best Month,Worst Month,Crisis Hit Rate,Up Capture,Down Capture,Alpha (t-stat),Beta,Corr SP500,N Months
-Lazarus Alpha,20.01%,141.45%,3.99%,4.62,17.70,-2.37%,8.45,91.4%,4.15%,-1.83%,91.3%,0.37,-0.48,18.96% (10.22),-0.04,-0.16,58
+,CAGR,Cum Return,Std,Proxy Sharpe,Sortino,MDD,Calmar,Pos Months,Best Month,Worst Month,Crisis Hit Rate,Up Capture,Down Capture,Alpha,Alpha t-stat,Alpha (t-stat),Beta,Corr SP500,N Months
+Lazarus Alpha,17.86%,121.26%,3.50%,4.74,15.90,-2.37%,7.55,91.4%,3.21%,-1.83%,91.3%,0.34,-0.42,17.15%,10.63,17.15% (10.63),-0.04,-0.20,58
