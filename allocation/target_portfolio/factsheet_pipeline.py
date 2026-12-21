@@ -81,32 +81,75 @@ DEFAULT_GDRIVE_DIR = Path(
     "Hedge Fund Related/Lazarus AMC/Presentation_Final_Product"
 )
 
-# Athénée Institutional Palette
-COLOR_PRIMARY = "#0F172A"     # Deep Institutional Navy
-COLOR_ACCENT = "#1A365D"      # Royal Slate Navy
-COLOR_GOLD = "#B08A57"        # Athénée Warm Bronze/Gold
-COLOR_SLATE = "#64748B"       # Secondary Slate
-COLOR_LIGHT_SLATE = "#94A3B8" # Muted Cool Grey
-COLOR_GRID = "#E2E8F0"        # Subtle Gridline
-COLOR_POS = "#16A34A"         # Institutional Green
-COLOR_NEG = "#DC2626"         # Institutional Red
-COLOR_AMBER = "#D97706"       # Warm Amber
+# Athénée Institutional Palette — Strictly Darker Blue & Black (Zero Gold)
+COLOR_BLACK = "#12161C"        # Crisp Editorial Ink Black
+COLOR_PRIMARY = "#12161C"      # Alias kept for backward compatibility
+COLOR_BLUE = "#0E2547"         # Deep Midnight Institutional Blue
+COLOR_ACCENT = "#0E2547"       # Alias kept for backward compatibility
+COLOR_MID_BLUE = "#2B5284"     # Secondary Steel Blue (same hue family)
+COLOR_LIGHT_BLUE = "#6D94C4"   # Soft Ice Blue (charts only)
+COLOR_SLATE = "#4B5563"        # Clean Dark Charcoal Slate
+COLOR_LIGHT_SLATE = "#9CA3AF"  # Subtle Muted Axis Grey
+COLOR_GRID = "#E5E7EB"         # Ultra-Light Chart Gridline
+COLOR_POS = "#16A34A"          # Lively Institutional Green (Monthly Matrix)
+COLOR_NEG = "#DC2626"          # Crisp Institutional Red (Monthly Matrix)
 
-# Distinct institutional multi-series color cycle for underlying strategies
+# Cohesive Deep Blue & Black/Graphite multi-series editorial cycle (zero rainbow / zero gold;
+# Ink Black #12161C is reserved exclusively for the S&P 500 benchmark)
 STRATEGY_PALETTE = [
-    "#1A365D",  # Royal Navy
-    "#B08A57",  # Athénée Gold
-    "#2E6F95",  # Steel Blue
-    "#0F766E",  # Deep Teal
-    "#7C3AED",  # Muted Royal Violet
-    "#C2410C",  # Burnt Sienna
-    "#475569",  # Dark Slate
-    "#15803D",  # Forest Green
-    "#9F1239",  # Burgundy
-    "#0369A1",  # Cerulean
-    "#A16207",  # Ochre
-    "#334155",  # Charcoal Blue
+    "#0E2547",  # Deep Midnight Blue
+    "#1F477A",  # Royal Navy Blue
+    "#3B6EA8",  # Medium Horizon Blue
+    "#719CCB",  # Pale Slate Blue
+    "#AEC8E4",  # Ice Blue
+    "#4B5563",  # Slate Charcoal (distinct from S&P 500 Ink Black)
+    "#737D8C",  # Medium Cool Grey
+    "#A3ACB8",  # Light Pewter
+    "#081830",  # Darkest Navy
+    "#2D5C96",  # Cobalt Blue
+    "#5E6978",  # Steel Graphite
+    "#C4CCD6",  # Silver Slate
 ]
+
+# Built-in Institutional Visual Themes (all strictly Darker Blue + Black + White)
+FACTSHEET_THEMES: Dict[str, Dict[str, Any]] = {
+    "swiss_blue": {
+        "description": "Swiss International sans-serif (Helvetica Neue), Deep Midnight Blue headers & Ink Black rules.",
+        "header_bar_rgb": "14, 37, 71",      # Deep Midnight Institutional Blue (#0E2547)
+        "accent_rgb": "14, 37, 71",          # Deep Midnight Institutional Blue
+        "ink_rgb": "18, 22, 28",             # Crisp Ink Black (#12161C)
+        "rule_rgb": "214, 220, 228",         # Fine Hairline Divider (#D6DCE4)
+        "tint_rgb": "244, 247, 251",         # Barely-there Blue Tint (#F4F7FB)
+        "muted_rgb": "75, 85, 99",           # Clean Charcoal for Footers (#4B5563)
+        "title_font": "Helvetica Neue",
+        "body_font": "Helvetica Neue",
+        "serif_titles": False,
+    },
+    "geneva_serif": {
+        "description": "Geneva private-bank pairing: Baskerville serif titles with Helvetica Neue tabular data.",
+        "header_bar_rgb": "14, 37, 71",      # Deep Midnight Institutional Blue (#0E2547)
+        "accent_rgb": "14, 37, 71",          # Deep Midnight Institutional Blue
+        "ink_rgb": "18, 22, 28",             # Crisp Ink Black (#12161C)
+        "rule_rgb": "214, 220, 228",         # Fine Hairline Divider
+        "tint_rgb": "244, 247, 251",         # Barely-there Blue Tint
+        "muted_rgb": "75, 85, 99",           # Clean Charcoal for Footers
+        "title_font": "Baskerville",
+        "body_font": "Helvetica Neue",
+        "serif_titles": True,
+    },
+    "black_editorial": {
+        "description": "Ultra-minimal Ink Black headers with Deep Midnight Blue structural rules and key accents.",
+        "header_bar_rgb": "18, 22, 28",      # Crisp Ink Black (#12161C)
+        "accent_rgb": "14, 37, 71",          # Deep Midnight Institutional Blue (#0E2547)
+        "ink_rgb": "18, 22, 28",             # Crisp Ink Black
+        "rule_rgb": "214, 220, 228",         # Fine Hairline Divider
+        "tint_rgb": "244, 247, 251",         # Barely-there Blue Tint
+        "muted_rgb": "75, 85, 99",           # Clean Charcoal for Footers
+        "title_font": "Helvetica Neue",
+        "body_font": "Helvetica Neue",
+        "serif_titles": False,
+    },
+}
 
 
 # ---------------------------------------------------------------------------
@@ -295,20 +338,44 @@ DEFAULT_FUND_DESCRIPTIONS: Dict[str, str] = {
 # ---------------------------------------------------------------------------
 # Utilities
 # ---------------------------------------------------------------------------
-def find_pdflatex() -> Optional[str]:
-    """Locate `pdflatex` executable on macOS/Linux."""
-    candidate = shutil.which("pdflatex")
+def _find_tex_binary(name: str) -> Optional[str]:
+    """Locate a TeX engine executable (`xelatex` or `pdflatex`) on macOS/Linux."""
+    candidate = shutil.which(name)
     if candidate:
         return candidate
     for path in [
-        "/Library/TeX/texbin/pdflatex",
-        "/usr/local/bin/pdflatex",
-        "/opt/homebrew/bin/pdflatex",
-        "/usr/bin/pdflatex",
+        f"/Library/TeX/texbin/{name}",
+        f"/usr/local/bin/{name}",
+        f"/opt/homebrew/bin/{name}",
+        f"/usr/bin/{name}",
     ]:
         if os.path.isfile(path) and os.access(path, os.X_OK):
             return path
     return None
+
+
+def find_pdflatex() -> Optional[str]:
+    """Locate `pdflatex` executable on macOS/Linux."""
+    return _find_tex_binary("pdflatex")
+
+
+def find_xelatex() -> Optional[str]:
+    """Locate `xelatex` executable on macOS/Linux."""
+    return _find_tex_binary("xelatex")
+
+
+def find_latex_engine(prefer_xelatex: bool = True) -> Tuple[str, str]:
+    """Return `(engine_name, binary_path)`, preferring XeLaTeX for crisp institutional typography."""
+    if prefer_xelatex:
+        xe = find_xelatex()
+        if xe:
+            return ("xelatex", xe)
+    pdf = find_pdflatex()
+    if pdf:
+        return ("pdflatex", pdf)
+    raise RuntimeError(
+        "Neither `xelatex` nor `pdflatex` executable was found on PATH or standard TeX locations."
+    )
 
 
 def escape_latex(text: Any) -> str:
@@ -535,34 +602,32 @@ def build_monthly_matrix(
 # Publication-Grade Vector Chart Generator (Athénée Institutional Styling)
 # ---------------------------------------------------------------------------
 def _apply_institutional_style() -> None:
-    """Configure matplotlib rcParams for crisp, white-background institutional charts."""
+    """Configure matplotlib rcParams for crisp, white-background Blue & Black Swiss charts."""
     plt.rcParams.update(
         {
             "figure.facecolor": "white",
             "axes.facecolor": "white",
-            "axes.edgecolor": "#CBD5E1",
-            "axes.linewidth": 0.8,
+            "axes.edgecolor": "#12161C",
+            "axes.linewidth": 0.75,
             "axes.grid": True,
             "grid.color": COLOR_GRID,
-            "grid.linestyle": "--",
-            "grid.linewidth": 0.6,
+            "grid.linestyle": "-",
+            "grid.linewidth": 0.5,
             "grid.alpha": 0.85,
             "axes.axisbelow": True,
             "font.family": "sans-serif",
-            "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"],
-            "axes.titlesize": 11.5,
-            "axes.titleweight": "bold",
-            "axes.titlecolor": COLOR_PRIMARY,
-            "axes.labelsize": 9.5,
-            "axes.labelcolor": COLOR_PRIMARY,
-            "xtick.color": "#334155",
-            "ytick.color": "#334155",
-            "xtick.labelsize": 8.5,
-            "ytick.labelsize": 8.5,
-            "legend.frameon": True,
-            "legend.facecolor": "white",
-            "legend.edgecolor": "#CBD5E1",
-            "legend.fontsize": 8.5,
+            "font.sans-serif": ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"],
+            "axes.titlesize": 10.8,
+            "axes.titleweight": "medium",
+            "axes.titlecolor": COLOR_BLACK,
+            "axes.labelsize": 9.0,
+            "axes.labelcolor": COLOR_BLACK,
+            "xtick.color": COLOR_BLACK,
+            "ytick.color": COLOR_BLACK,
+            "xtick.labelsize": 8.2,
+            "ytick.labelsize": 8.2,
+            "legend.frameon": False,
+            "legend.fontsize": 8.2,
         }
     )
 
@@ -577,7 +642,7 @@ def generate_report_charts(
     out_dir: Path,
     primary_portfolio_col: str = "6-Month Reb Initial Alloc",
 ) -> Dict[str, Path]:
-    """Generate clean, unified-palette vector PDF charts sized to never overflow LaTeX pages."""
+    """Generate clean, strictly Blue & Black vector PDF charts sized to never overflow LaTeX pages."""
     _apply_institutional_style()
     out_dir.mkdir(parents=True, exist_ok=True)
     saved: Dict[str, Path] = {}
@@ -603,43 +668,45 @@ def generate_report_charts(
     worst20 = pd.DataFrame({"sp500": s_align, "lazarus": p_align})
     worst20 = worst20[worst20["sp500"] <= q20].sort_values("sp500", ascending=True) * 100.0
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 3.85), gridspec_kw={"width_ratios": [1.05, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 3.80), gridspec_kw={"width_ratios": [1.05, 1.0]})
 
-    # Left panel: Cumulative Growth
-    ax1.plot(cum_p.index, cum_p.values, label="Athénée Lazarus Alpha (Sim. Net)", color=COLOR_ACCENT, linewidth=2.2)
-    ax1.fill_between(cum_p.index, 100.0, cum_p.values, color=COLOR_ACCENT, alpha=0.07)
-    ax1.plot(cum_s.index, cum_s.values, label="S&P 500", color=COLOR_SLATE, linewidth=1.6, linestyle="--")
-    ax1.axhline(100.0, color="#94A3B8", linewidth=0.7, linestyle=":")
+    # Left panel: Cumulative Growth (Blue vs Black)
+    ax1.plot(cum_p.index, cum_p.values, label="Athénée Lazarus Alpha (Sim. Net)", color=COLOR_BLUE, linewidth=2.1)
+    ax1.fill_between(cum_p.index, 100.0, cum_p.values, color=COLOR_BLUE, alpha=0.05)
+    ax1.plot(cum_s.index, cum_s.values, label="S&P 500", color=COLOR_BLACK, linewidth=1.35, linestyle="--")
+    ax1.axhline(100.0, color="#9CA3AF", linewidth=0.65, linestyle=":")
     ax1.set_title("Simulated Growth of USD 100 vs. S&P 500", pad=8)
     ax1.set_ylabel("Indexed Value (Base = 100)")
     ax1.xaxis.set_major_locator(mdates.YearLocator())
     ax1.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
-    ax1.legend(loc="upper left", framealpha=0.95)
+    ax1.grid(axis="x", visible=False)
+    ax1.legend(loc="upper left")
 
-    # Right panel: Worst 20% S&P 500 Months
+    # Right panel: Worst 20% S&P 500 Months (Black vs Blue)
     x = np.arange(len(worst20))
-    w = 0.38
-    ax2.bar(x - w / 2, worst20["sp500"].values, w, label="S&P 500", color=COLOR_SLATE, alpha=0.80)
-    ax2.bar(x + w / 2, worst20["lazarus"].values, w, label="Lazarus Alpha", color=COLOR_ACCENT)
-    ax2.axhline(0.0, color=COLOR_PRIMARY, linewidth=0.9)
+    w = 0.37
+    ax2.bar(x - w / 2, worst20["sp500"].values, w, label="S&P 500", color=COLOR_BLACK, alpha=0.78)
+    ax2.bar(x + w / 2, worst20["lazarus"].values, w, label="Lazarus Alpha", color=COLOR_BLUE)
+    ax2.axhline(0.0, color=COLOR_BLACK, linewidth=0.85)
     ax2.set_title("Crisis Resilience: Worst 20% S&P 500 Months", pad=8)
     ax2.set_ylabel("Monthly Return (%)")
     ax2.set_xticks(x)
-    ax2.set_xticklabels([d.strftime("%Y-%m") for d in worst20.index], rotation=40, ha="right", fontsize=7.8)
+    ax2.set_xticklabels([d.strftime("%Y-%m") for d in worst20.index], rotation=40, ha="right", fontsize=7.6)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="lower right", framealpha=0.95)
+    ax2.grid(axis="x", visible=False)
+    ax2.legend(loc="lower right")
 
-    plt.tight_layout(w_pad=2.2)
+    plt.tight_layout(w_pad=2.4)
     p1 = out_dir / "combined_growth_worst20_sp500.pdf"
     fig.savefig(p1, bbox_inches="tight")
     plt.close(fig)
     saved["combined_growth_worst20_sp500"] = p1
 
     # ------------------------------------------------------------------
-    # 2. Correlation Matrix Heatmap (Page 3)
+    # 2. Correlation Matrix Heatmap (Page 3 — Graphite/Black <-> White <-> Blue)
     # ------------------------------------------------------------------
     avail_sel = [f for f in selected_funds if f in df_funds_full.columns]
     corr_mat = df_funds_full[avail_sel].corr()
@@ -652,7 +719,7 @@ def generate_report_charts(
     fig_w = max(7.8, min(10.5, 0.78 * n_f + 3.0))
     fig, ax = plt.subplots(figsize=(fig_w, fig_h))
     cmap = mcolors.LinearSegmentedColormap.from_list(
-        "athenee_corr", [COLOR_ACCENT, "#F8FAFC", COLOR_GOLD]
+        "athenee_blue_black_corr", ["#262B33", "#FFFFFF", COLOR_BLUE]
     )
     sns.heatmap(
         corr_mat,
@@ -662,18 +729,18 @@ def generate_report_charts(
         vmax=1.0,
         center=0.0,
         linewidths=0.6,
-        linecolor="white",
+        linecolor="#E5E7EB",
         square=False,
         cbar_kws={"shrink": 0.88, "label": "Pearson Correlation"},
         ax=ax,
     )
-    ann_fs = 8.5 if n_f <= 11 else 7.2
+    ann_fs = 8.4 if n_f <= 11 else 7.2
     for i in range(corr_mat.shape[0]):
         for j in range(corr_mat.shape[1]):
             v = corr_mat.iloc[i, j]
             if pd.notna(v):
-                txt_color = "white" if abs(v) > 0.58 else COLOR_PRIMARY
-                weight = "bold" if i == j else "normal"
+                txt_color = "white" if abs(v) > 0.55 else COLOR_BLACK
+                weight = "semibold" if i == j else "normal"
                 ax.text(
                     j + 0.5,
                     i + 0.5,
@@ -684,9 +751,9 @@ def generate_report_charts(
                     fontsize=ann_fs,
                     fontweight=weight,
                 )
-    ax.set_title("Pairwise Return Correlation Matrix (Underlying Strategy Sleeves)", pad=10, fontsize=11.5)
-    ax.set_xticklabels(ax.get_xticklabels(), rotation=35, ha="right", fontsize=8.3)
-    ax.set_yticklabels(ax.get_yticklabels(), rotation=0, fontsize=8.3)
+    ax.set_title("Pairwise Return Correlation Matrix (Underlying Strategy Sleeves)", pad=10, fontsize=11.0)
+    ax.set_xticklabels(ax.get_xticklabels(), rotation=35, ha="right", fontsize=8.2)
+    ax.set_yticklabels(ax.get_yticklabels(), rotation=0, fontsize=8.2)
     ax.grid(False)
     plt.tight_layout()
     p2 = out_dir / "correlation.pdf"
@@ -714,21 +781,22 @@ def generate_report_charts(
     bw = 0.82 / max(n_cols, 1)
     for idx_c, col in enumerate(cols_plot):
         offset = (idx_c - (n_cols - 1) / 2.0) * bw
-        c_hex = COLOR_PRIMARY if col == "S&P 500" else STRATEGY_PALETTE[(idx_c - 1) % len(STRATEGY_PALETTE)]
-        ax.bar(x10 + offset, worst10[col].values, bw * 0.92, label=col, color=c_hex, alpha=0.92)
-    ax.axhline(0.0, color=COLOR_PRIMARY, linewidth=0.9)
+        c_hex = COLOR_BLACK if col == "S&P 500" else STRATEGY_PALETTE[(idx_c - 1) % len(STRATEGY_PALETTE)]
+        ax.bar(x10 + offset, worst10[col].values, bw * 0.92, label=col, color=c_hex, alpha=0.95)
+    ax.axhline(0.0, color=COLOR_BLACK, linewidth=0.85)
     ax.set_title("Underlying Strategy Performance During Worst 10% S&P 500 Months", pad=8)
     ax.set_ylabel("Monthly Return (%)")
     ax.set_xticks(x10)
-    ax.set_xticklabels([d.strftime("%Y-%m") for d in worst10.index], rotation=25, ha="right", fontsize=8.5)
+    ax.set_xticklabels([d.strftime("%Y-%m") for d in worst10.index], rotation=25, ha="right", fontsize=8.4)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
+    ax.grid(axis="x", visible=False)
     ax.legend(
         loc="upper center",
         bbox_to_anchor=(0.5, -0.16),
         ncol=min(5, n_cols),
         fontsize=7.8,
-        frameon=True,
+        frameon=False,
     )
     plt.tight_layout()
     p3 = out_dir / "worst_sp500_months.pdf"
@@ -740,7 +808,6 @@ def generate_report_charts(
     # 4. Yearly Returns by Strategy (Page 4 bottom)
     # ------------------------------------------------------------------
     yearly_df = ((1.0 + df_win).groupby(df_win.index.year).prod() - 1.0) * 100.0
-    # Mask years where a strategy had zero valid observations
     for col in yearly_df.columns:
         valid_counts = df_win[col].groupby(df_win.index.year).count()
         yearly_df.loc[valid_counts == 0, col] = np.nan
@@ -749,21 +816,22 @@ def generate_report_charts(
     xy = np.arange(len(yearly_df))
     for idx_c, col in enumerate(cols_plot):
         offset = (idx_c - (n_cols - 1) / 2.0) * bw
-        c_hex = COLOR_PRIMARY if col == "S&P 500" else STRATEGY_PALETTE[(idx_c - 1) % len(STRATEGY_PALETTE)]
-        ax.bar(xy + offset, yearly_df[col].values, bw * 0.92, label=col, color=c_hex, alpha=0.92)
-    ax.axhline(0.0, color=COLOR_PRIMARY, linewidth=0.9)
+        c_hex = COLOR_BLACK if col == "S&P 500" else STRATEGY_PALETTE[(idx_c - 1) % len(STRATEGY_PALETTE)]
+        ax.bar(xy + offset, yearly_df[col].values, bw * 0.92, label=col, color=c_hex, alpha=0.95)
+    ax.axhline(0.0, color=COLOR_BLACK, linewidth=0.85)
     ax.set_title("Annual Calendar-Year Returns by Underlying Strategy Sleeve (vs. S&P 500)", pad=8)
     ax.set_ylabel("Annual Return (%)")
     ax.set_xticks(xy)
     ax.set_xticklabels([str(y) for y in yearly_df.index], fontsize=9)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
+    ax.grid(axis="x", visible=False)
     ax.legend(
         loc="upper center",
         bbox_to_anchor=(0.5, -0.14),
         ncol=min(5, n_cols),
         fontsize=7.8,
-        frameon=True,
+        frameon=False,
     )
     plt.tight_layout()
     p4 = out_dir / "yearly_returns_all_funds.pdf"
@@ -772,18 +840,18 @@ def generate_report_charts(
     saved["yearly_returns_all_funds"] = p4
 
     # ------------------------------------------------------------------
-    # 5. Four Portfolio Weighting Methodologies (Page 5 top)
+    # 5. Four Portfolio Weighting Methodologies (Page 5 top — Blue & Black)
     # ------------------------------------------------------------------
     cum_all = 100.0 * (1.0 + all_portfolios_df.dropna()).cumprod()
     style_map = {
-        "6-Month Reb Initial Alloc": (COLOR_PRIMARY, "-", 2.2),
-        "Monthly Equal Weight": (COLOR_ACCENT, "--", 1.8),
-        "Drifting Initial Alloc": (COLOR_GOLD, "-.", 1.8),
-        "Monthly Reb Initial Alloc": (COLOR_SLATE, ":", 1.8),
+        "6-Month Reb Initial Alloc": (COLOR_BLUE, "-", 2.2),
+        "Monthly Equal Weight": (COLOR_BLACK, "--", 1.6),
+        "Drifting Initial Alloc": (COLOR_MID_BLUE, "-.", 1.6),
+        "Monthly Reb Initial Alloc": (COLOR_SLATE, ":", 1.7),
     }
     fig, ax = plt.subplots(figsize=(11.5, 3.0))
     for col in cum_all.columns:
-        c, ls, lw = style_map.get(col, (COLOR_ACCENT, "-", 1.6))
+        c, ls, lw = style_map.get(col, (COLOR_BLUE, "-", 1.6))
         ax.plot(cum_all.index, cum_all[col].values, label=col, color=c, linestyle=ls, linewidth=lw)
     ax.set_title("Portfolio Weighting & Rebalancing Sensitivity (Indexed to 100, Simulated Net)", pad=7)
     ax.set_ylabel("Indexed Value")
@@ -791,6 +859,7 @@ def generate_report_charts(
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
+    ax.grid(axis="x", visible=False)
     ax.legend(loc="upper left", ncol=2, fontsize=8.2)
     plt.tight_layout()
     p5 = out_dir / "4_strategies_growth.pdf"
@@ -799,7 +868,7 @@ def generate_report_charts(
     saved["4_strategies_growth"] = p5
 
     # ------------------------------------------------------------------
-    # 6. Month-over-Month Sign Transitions (Page 5 middle)
+    # 6. Month-over-Month Sign Transitions (Page 5 middle — Blue & Black Ramp)
     # ------------------------------------------------------------------
     df_live = df_funds_alloc.loc[df_funds_alloc.index.intersection(all_portfolios_df.index)].copy()
     df_live.index = pd.to_datetime(df_live.index)
@@ -821,10 +890,10 @@ def generate_report_charts(
 
     fig, ax = plt.subplots(figsize=(11.5, 3.05))
     w_bar = 20
-    ax.bar(dates, b1, width=w_bar, label="Stay Positive (+ to +)", color=COLOR_ACCENT, alpha=0.92)
-    ax.bar(dates, b2, width=w_bar, bottom=b1, label="Rebounded (- to +)", color=COLOR_POS, alpha=0.88)
-    ax.bar(dates, b3, width=w_bar, bottom=b1 + b2, label="New Negative (+ to -)", color=COLOR_AMBER, alpha=0.88)
-    ax.bar(dates, b4, width=w_bar, bottom=b1 + b2 + b3, label="Repeat Negative (- to -)", color=COLOR_NEG, alpha=0.92)
+    ax.bar(dates, b1, width=w_bar, label="Stay Positive (+ to +)", color=COLOR_BLUE, alpha=0.95)
+    ax.bar(dates, b2, width=w_bar, bottom=b1, label="Rebounded (- to +)", color=COLOR_LIGHT_BLUE, alpha=0.95)
+    ax.bar(dates, b3, width=w_bar, bottom=b1 + b2, label="New Negative (+ to -)", color="#9CA3AF", alpha=0.92)
+    ax.bar(dates, b4, width=w_bar, bottom=b1 + b2 + b3, label="Repeat Negative (- to -)", color=COLOR_BLACK, alpha=0.92)
     ax.set_title(
         f"Month-over-Month Sleeve Breadth & Sign Transitions  |  Rebound: {rebound_rate:.1f}%  |  Repeat Negative: {repeat_neg_rate:.1f}%",
         pad=7,
@@ -836,6 +905,7 @@ def generate_report_charts(
     plt.setp(ax.get_xticklabels(), rotation=35, ha="right", fontsize=7.8)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
+    ax.grid(axis="x", visible=False)
     ax.legend(loc="upper left", ncol=4, fontsize=7.8)
     plt.tight_layout()
     p6 = out_dir / "monthly_sign_transitions.pdf"
@@ -844,21 +914,21 @@ def generate_report_charts(
     saved["monthly_sign_transitions"] = p6
 
     # ------------------------------------------------------------------
-    # 7. OLS Regression Scatter vs. S&P 500 (Page 5 bottom)
+    # 7. OLS Regression Scatter vs. S&P 500 (Page 5 bottom — Blue dots, Black OLS)
     # ------------------------------------------------------------------
     fig, ax = plt.subplots(figsize=(11.5, 2.95))
     ax.scatter(
         s_align.values * 100.0,
         p_align.values * 100.0,
-        color=COLOR_ACCENT,
+        color=COLOR_BLUE,
         edgecolors="white",
         linewidth=0.6,
         s=42,
-        alpha=0.85,
+        alpha=0.88,
         zorder=3,
     )
-    ax.axvline(0.0, color=COLOR_SLATE, linestyle="--", linewidth=0.8, alpha=0.7)
-    ax.axhline(0.0, color=COLOR_SLATE, linestyle="--", linewidth=0.8, alpha=0.7)
+    ax.axvline(0.0, color="#9CA3AF", linestyle="--", linewidth=0.75, alpha=0.8)
+    ax.axhline(0.0, color="#9CA3AF", linestyle="--", linewidth=0.75, alpha=0.8)
 
     X_ols = sm.add_constant(s_align.values)
     ols_mod = sm.OLS(p_align.values, X_ols).fit()
@@ -869,8 +939,8 @@ def generate_report_charts(
     ax.plot(
         x_grid * 100.0,
         y_grid,
-        color=COLOR_GOLD,
-        linewidth=2.0,
+        color=COLOR_BLACK,
+        linewidth=1.8,
         label=f"OLS Fit: Beta = {beta_val:.2f}  |  Ann. Alpha = {alpha_ann:.2f}% (t = {ols_mod.tvalues[0]:.2f})",
         zorder=4,
     )
@@ -892,12 +962,130 @@ def generate_report_charts(
 # ---------------------------------------------------------------------------
 # Shared LaTeX Components (Preamble, Header, Monthly Matrix, Legal Appendix)
 # ---------------------------------------------------------------------------
-def _latex_preamble(doc_title: str, generated_str: str, as_of_str: str) -> str:
-    """Common overflow-proof LaTeX preamble with Athénée branding & fancyhdr footer."""
+def _resolve_theme(theme: str) -> Dict[str, Any]:
+    """Return theme dictionary, validating against FACTSHEET_THEMES."""
+    if theme not in FACTSHEET_THEMES:
+        valid = ", ".join(FACTSHEET_THEMES.keys())
+        raise ValueError(f"Unknown theme '{theme}'. Choose one of: {valid}")
+    return FACTSHEET_THEMES[theme]
+
+
+def _tex_sym(name: str, use_xelatex: bool) -> str:
+    """Return crisp body-font math/statistical notation (zero Computer Modern clash)."""
+    if use_xelatex:
+        mapping = {
+            "rf0": r"\textit{r}\textsubscript{f}\,=\,0\%",
+            "beta_spx": r"$\beta$\textsubscript{SPX}",
+            "lt0": r"<\,0",
+            "tstat": r"\textit{t}-stat",
+        }
+    else:
+        mapping = {
+            "rf0": r"\textit{r}\textsubscript{f}\,=\,0\%",
+            "beta_spx": r"$\beta_{\text{\sffamily SPX}}$",
+            "lt0": r"<\,0",
+            "tstat": r"\textit{t}-stat",
+        }
+    return mapping[name]
+
+
+def _latex_preamble(
+    doc_title: str,
+    generated_str: str,
+    as_of_str: str,
+    theme: str = "swiss_blue",
+    use_xelatex: bool = True,
+    table_frame: str = "rounded",
+) -> str:
+    """Crisp Swiss-institutional LaTeX preamble (Darker Blue & Black palette, zero gold)."""
+    cfg = _resolve_theme(theme)
+    if table_frame not in {"rounded", "open", "boxed"}:
+        raise ValueError("`table_frame` must be 'rounded', 'open', or 'boxed'.")
+
+    if use_xelatex:
+        title_font = cfg["title_font"]
+        body_font = cfg["body_font"]
+        title_weight = "SemiBold" if cfg["serif_titles"] else "Bold"
+        font_block = rf"""\usepackage{{fontspec}}
+\usepackage[protrusion=true,expansion=false]{{microtype}}
+\setmainfont{{{body_font}}}[
+  UprightFont={{*}},
+  BoldFont={{* Medium}},
+  ItalicFont={{* Italic}},
+  BoldItalicFont={{* Medium Italic}}
+]
+\setsansfont{{{body_font}}}[
+  UprightFont={{*}},
+  BoldFont={{* Medium}},
+  ItalicFont={{* Italic}},
+  BoldItalicFont={{* Medium Italic}}
+]
+\newfontfamily\heavyfont{{{body_font}}}[
+  UprightFont={{* Bold}},
+  BoldFont={{* Bold}}
+]
+\newfontfamily\titlefont{{{title_font}}}[
+  UprightFont={{* {title_weight}}},
+  BoldFont={{* Bold}}
+]
+\newcommand{{\trackedcaps}}[1]{{{{\addfontfeature{{LetterSpace=7.5}}\MakeUppercase{{#1}}}}}}"""
+    else:
+        font_block = r"""\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\newcommand{\heavyfont}{\bfseries}
+\newcommand{\titlefont}{\bfseries}
+\newcommand{\trackedcaps}[1]{\MakeUppercase{#1}}"""
+
+    if table_frame == "rounded":
+        table_wrap_start = (
+            r"\newcommand{\insttableopen}[1]{"
+            r"\begin{tcolorbox}[colback=white, colframe=headerbar, colbacktitle=headerbar, "
+            r"title={\color{white}\fontsize{7.7}{9.2}\selectfont\bfseries\strut #1}, "
+            r"arc=3.8pt, boxrule=0.65pt, toptitle=3.0pt, bottomtitle=2.6pt, lefttitle=5.5pt, righttitle=5.5pt, "
+            r"left=2.5pt, right=2.5pt, top=1.0pt, bottom=2.5pt, before skip=0pt, after skip=0pt]}"
+            "\n"
+            r"\newcommand{\insttableopencenter}[1]{"
+            r"\begin{tcolorbox}[colback=white, colframe=headerbar, colbacktitle=headerbar, "
+            r"title={\color{white}\fontsize{8.2}{9.8}\selectfont\bfseries\strut #1}, halign title=center, "
+            r"arc=3.8pt, boxrule=0.65pt, toptitle=3.2pt, bottomtitle=2.8pt, "
+            r"left=3pt, right=3pt, top=1.5pt, bottom=2.5pt, before skip=0pt, after skip=0pt]}"
+            "\n"
+            r"\newcommand{\insttableclose}{\end{tcolorbox}}"
+        )
+        bot_rule_def = r"\newcommand{\tblbotrule}{}"
+    elif table_frame == "boxed":
+        table_wrap_start = (
+            r"\newcommand{\insttableopen}[1]{"
+            r"\begin{tcolorbox}[sharp corners, boxrule=0.45pt, colframe=inkblack, colback=white, "
+            r"boxsep=0pt, left=0pt, right=0pt, top=0pt, bottom=0pt, before skip=0pt, after skip=0pt]"
+            r"\insttablebar{#1}}"
+            "\n"
+            r"\newcommand{\insttableopencenter}[1]{"
+            r"\begin{tcolorbox}[sharp corners, boxrule=0.45pt, colframe=inkblack, colback=white, "
+            r"boxsep=0pt, left=0pt, right=0pt, top=0pt, bottom=0pt, before skip=0pt, after skip=0pt]"
+            r"\insttablebarcenter{#1}}"
+            "\n"
+            r"\newcommand{\insttableclose}{\end{tcolorbox}}"
+        )
+        bot_rule_def = r"\newcommand{\tblbotrule}{}"
+    else:
+        table_wrap_start = (
+            r"\newcommand{\insttableopen}[1]{\insttablebar{#1}}"
+            "\n"
+            r"\newcommand{\insttableopencenter}[1]{\insttablebarcenter{#1}}"
+            "\n"
+            r"\newcommand{\insttableclose}{}"
+        )
+        bot_rule_def = (
+            r"\newcommand{\tblbotrule}{\arrayrulecolor{inkblack}\specialrule{0.85pt}{0pt}{0pt}\arrayrulecolor{hairline}}"
+        )
+
     return rf"""\documentclass[10pt,a4paper]{{article}}
-\usepackage[utf8]{{inputenc}}
-\usepackage[T1]{{fontenc}}
-\usepackage[left=0.40in, right=0.40in, top=0.34in, bottom=0.72in, footskip=34pt]{{geometry}}
+\usepackage[left=0.42in, right=0.42in, top=0.36in, bottom=0.72in, footskip=32pt]{{geometry}}
+{font_block}
 \usepackage{{graphicx}}
 \usepackage{{booktabs}}
 \usepackage{{xcolor}}
@@ -906,64 +1094,73 @@ def _latex_preamble(doc_title: str, generated_str: str, as_of_str: str) -> str:
 \usepackage{{array}}
 \usepackage{{tcolorbox}}
 \usepackage{{titlesec}}
-\usepackage{{microtype}}
-\usepackage{{helvet}}
 \usepackage{{amsmath,amssymb}}
 \usepackage{{enumitem}}
 \usepackage{{fancyhdr}}
 \usepackage{{lastpage}}
 \usepackage{{hyperref}}
 
-\renewcommand{{\familydefault}}{{\sfdefault}}
 \tcbuselibrary{{skins,breakable}}
 
-% Athénée Investment Institutional Color Palette
-\definecolor{{primary}}{{RGB}}{{15, 23, 42}}       % Deep Institutional Navy
-\definecolor{{accent}}{{RGB}}{{26, 54, 93}}        % Royal Slate Navy
-\definecolor{{goldaccent}}{{RGB}}{{176, 138, 87}}  % Athénée Warm Bronze/Gold
-\definecolor{{cardbg}}{{RGB}}{{248, 250, 252}}     % Crisp Light Slate
-\definecolor{{cardborder}}{{RGB}}{{218, 226, 236}} % Subtle Border
-\definecolor{{posgreen}}{{RGB}}{{22, 163, 74}}     % Institutional Green
-\definecolor{{negred}}{{RGB}}{{220, 38, 38}}       % Institutional Red
-\definecolor{{mutedtext}}{{RGB}}{{100, 116, 139}}  % Secondary Slate Text
+% Athénée Institutional Palette — Darker Blue, Crisp Black & White (Zero Gold)
+\definecolor{{inkblack}}{{RGB}}{{{cfg['ink_rgb']}}}
+\definecolor{{headerbar}}{{RGB}}{{{cfg['header_bar_rgb']}}}
+\definecolor{{blueaccent}}{{RGB}}{{{cfg['accent_rgb']}}}
+\definecolor{{hairline}}{{RGB}}{{{cfg['rule_rgb']}}}
+\definecolor{{softtint}}{{RGB}}{{{cfg['tint_rgb']}}}
+\definecolor{{footertext}}{{RGB}}{{{cfg['muted_rgb']}}}
+\definecolor{{posgreen}}{{RGB}}{{22, 163, 74}}
+\definecolor{{negred}}{{RGB}}{{220, 38, 38}}
+
+\color{{inkblack}}
 
 \hypersetup{{
     colorlinks=true,
-    linkcolor=accent,
-    urlcolor=accent,
+    linkcolor=blueaccent,
+    urlcolor=blueaccent,
     pdftitle={{{escape_latex(doc_title)}}},
     pdfauthor={{Ath\'en\'ee Investment SA}}
 }}
 
-\titleformat{{\section}}
-  {{\normalfont\large\bfseries\color{{primary}}}}
-  {{}}{{0em}}
-  {{\color{{goldaccent}}\vrule width 3.2pt\hspace{{6pt}}\color{{primary}}}}
-\titlespacing*{{\section}}{{0pt}}{{6pt}}{{5pt}}
+% Unified Architectural Table Grammar (pixel-aligned headers, fine rules, selectable frame)
+\newcommand{{\insttablebar}}[1]{{%
+  {{\setlength{{\fboxsep}}{{0pt}}\noindent\colorbox{{headerbar}}{{%
+    \parbox{{\linewidth}}{{\vspace{{3.0pt}}\hspace{{4.5pt}}{{\color{{white}}\fontsize{{7.7}}{{9.2}}\selectfont\bfseries\strut #1}}\vspace{{2.6pt}}}}%
+  }}}}\par\nointerlineskip%
+}}
+\newcommand{{\insttablebarcenter}}[1]{{%
+  {{\setlength{{\fboxsep}}{{0pt}}\noindent\colorbox{{headerbar}}{{%
+    \parbox{{\linewidth}}{{\vspace{{3.2pt}}\centering{{\color{{white}}\fontsize{{8.2}}{{9.8}}\selectfont\bfseries\strut #1}}\vspace{{2.8pt}}}}%
+  }}}}\par\nointerlineskip%
+}}
+{table_wrap_start}
+\newcommand{{\tblheadrule}}{{\arrayrulecolor{{inkblack}}\specialrule{{0.60pt}}{{0pt}}{{0pt}}\arrayrulecolor{{hairline}}}}
+\newcommand{{\tblrowrule}}{{\arrayrulecolor{{hairline}}\specialrule{{0.30pt}}{{0pt}}{{0pt}}}}
+{bot_rule_def}
+\newcommand{{\tbltopstrut}}{{\rule{{0pt}}{{2.55ex}}}}
 
-% Institutional Running Footer (Boothbay / Daoyi style, never clips)
+% Institutional Running Footer (Crisp hairline, restrained typography)
 \pagestyle{{fancy}}
 \fancyhf{{}}
 \renewcommand{{\headrulewidth}}{{0pt}}
-\renewcommand{{\footrulewidth}}{{0.4pt}}
-\renewcommand{{\footrule}}{{\hbox to\headwidth{{\color{{cardborder}}\leaders\hrule height \footrulewidth\hfill}}}}
+\renewcommand{{\footrulewidth}}{{0.45pt}}
+\renewcommand{{\footrule}}{{\hbox to\headwidth{{\color{{hairline}}\leaders\hrule height \footrulewidth\hfill}}}}
 \fancyfoot[L]{{%
-    \begin{{minipage}}[b]{{0.81\textwidth}}
-    \fontsize{{6.3}}{{7.5}}\selectfont\textcolor{{mutedtext}}{{%
+    \begin{{minipage}}[b]{{0.82\textwidth}}
+    \fontsize{{6.2}}{{7.5}}\selectfont\textcolor{{footertext}}{{%
         \textbf{{Marketing Material — Qualified \& Institutional Investors Only.}} Prior or simulated performance is not indicative of future results. Any investment is subject to the risk of loss of principal. See \textit{{Important Disclosures \& Legal Notice}} on the final page.\\
         \textbf{{Ath\'en\'ee Investment SA}} $\vert$ Quai des Bergues 23, CH-1201 Geneva $\vert$ UID: CHE-287.340.752 $\vert$ FINMA Reg. No. 1237 (SO-FIT) $\vert$ As of {escape_latex(as_of_str)}
     }}
     \end{{minipage}}%
 }}
 \fancyfoot[R]{{%
-    \begin{{minipage}}[b]{{0.17\textwidth}}
+    \begin{{minipage}}[b]{{0.16\textwidth}}
     \raggedleft
-    \fontsize{{6.3}}{{7.5}}\selectfont\textcolor{{primary}}{{\textbf{{Page \thepage\ of \pageref{{LastPage}}}}}}\\
-    \fontsize{{5.9}}{{7.1}}\selectfont\textcolor{{mutedtext}}{{Run: {escape_latex(generated_str)}}}
+    \fontsize{{6.3}}{{7.5}}\selectfont\textcolor{{inkblack}}{{\textbf{{Page \thepage\ of \pageref{{LastPage}}}}}}\\
+    \fontsize{{5.8}}{{7.0}}\selectfont\textcolor{{footertext}}{{Run: {escape_latex(generated_str)}}}
     \end{{minipage}}%
 }}
 
-% Prevent ugly hyphenation across narrow cells
 \hyphenpenalty=8000
 \exhyphenpenalty=8000
 \setlength{{\parindent}}{{0pt}}
@@ -978,55 +1175,59 @@ def _latex_page_header(
     right_tag: str = "ACTIVELY MANAGED CERTIFICATE (AMC)",
     compact: bool = False,
 ) -> str:
-    """Crisp top institutional banner with Athénée logo and gold hairline."""
+    """Crisp Swiss institutional masthead with Blue + Black double-hairline rule (zero gold)."""
     logo_block = (
-        rf"\includegraphics[height={'0.92cm' if compact else '1.08cm'}, keepaspectratio]{{{logo_rel_path}}}\\[1.5pt]"
+        rf"\includegraphics[height={'0.88cm' if compact else '1.04cm'}, keepaspectratio]{{{logo_rel_path}}}\\[2pt]"
         if logo_rel_path
-        else r"{\normalsize \bfseries \textcolor{primary}{ATH\'EN\'EE INVESTMENT}}\\[1.5pt]"
+        else r"{\normalsize \heavyfont \textcolor{inkblack}{ATH\'EN\'EE INVESTMENT}}\\[2pt]"
     )
-    title_size = r"\fontsize{14}{17}\selectfont" if compact else r"\fontsize{18}{21}\selectfont"
+    title_size = r"\fontsize{14}{17}\selectfont" if compact else r"\fontsize{18.5}{21.5}\selectfont"
     return rf"""\noindent
-\begin{{minipage}}[c]{{0.68\textwidth}}
-    {{{title_size} \bfseries \textcolor{{primary}}{{{title}}}}}\\[2pt]
-    {{\footnotesize \bfseries \textcolor{{accent}}{{{subtitle}}}}}\\[2pt]
-    {{\scriptsize \textcolor{{mutedtext}}{{{meta_line}}}}}
+\begin{{minipage}}[c]{{0.69\textwidth}}
+    {{{title_size} \titlefont \textcolor{{inkblack}}{{{title}}}}}\\[2.2pt]
+    {{\fontsize{{8.3}}{{10}}\selectfont \bfseries \textcolor{{blueaccent}}{{{subtitle}}}}}\\[2.2pt]
+    {{\fontsize{{7.0}}{{8.5}}\selectfont \textcolor{{inkblack}}{{{meta_line}}}}}
 \end{{minipage}}%
 \hfill
-\begin{{minipage}}[c]{{0.30\textwidth}}
+\begin{{minipage}}[c]{{0.29\textwidth}}
     \raggedleft
     {logo_block}
-    {{\tiny \bfseries \textcolor{{goldaccent}}{{{escape_latex(right_tag)}}}}}
+    {{\fontsize{{5.8}}{{7.0}}\selectfont \bfseries \textcolor{{blueaccent}}{{\trackedcaps{{{escape_latex(right_tag)}}}}}}}
 \end{{minipage}}
 
-\vspace{{0.22em}}
-\noindent{{\color{{goldaccent}}\rule{{\textwidth}}{{1.3pt}}}}
-\vspace{{0.45em}}
+\vspace{{0.24em}}
+\noindent{{\color{{blueaccent}}\rule{{\textwidth}}{{1.35pt}}}}\\[-7.2pt]
+\noindent{{\color{{inkblack}}\rule{{\textwidth}}{{0.35pt}}}}
+\vspace{{0.42em}}
 """
 
 
-def _format_monthly_cell(val: float, sub_label: Optional[str] = None, is_ytd: bool = False) -> str:
-    """Format a monthly or YTD return cell with restrained institutional shading."""
+def _format_monthly_cell(
+    val: float,
+    sub_label: Optional[str] = None,
+    is_ytd: bool = False,
+    show_breadth_sublabels: bool = True,
+) -> str:
+    """Format a monthly or YTD return cell with crisp black text and restrained shading."""
     if pd.isna(val) or val == 0:
-        return r"\textcolor{mutedtext}{--}"
+        return r"\textcolor{inkblack}{--}"
     val_str = escape_latex(f"{val * 100:.1f}%")
-    if is_ytd:
-        val_fmt = rf"\textbf{{{val_str}}}"
-    else:
-        val_fmt = val_str
-    if sub_label:
+    val_fmt = rf"{{\heavyfont {val_str}}}" if is_ytd else val_str
+
+    if sub_label and show_breadth_sublabels:
         cell = (
             rf"\begin{{tabular}}{{@{{}}c@{{}}}}{val_fmt}\\[-3.2pt]"
-            rf"{{\fontsize{{5.5}}{{6.2}}\selectfont\textcolor{{primary!68}}{{{sub_label}}}}}\end{{tabular}}"
+            rf"{{\fontsize{{5.3}}{{6.0}}\selectfont\textcolor{{inkblack}}{{{sub_label}}}}}\end{{tabular}}"
         )
     else:
         cell = val_fmt
 
     if is_ytd:
-        bg = "posgreen!26!white" if val > 0 else "negred!24!white"
+        bg = "posgreen!30!white" if val > 0 else "negred!26!white"
         return rf"\cellcolor{{{bg}}}{cell}"
 
-    # Subtle institutional intensity cap (max 34%) so text always stays ultra-legible
-    intensity = min(max(int(abs(val) * 750), 6), 34)
+    # Lively yet crisp institutional green/red shading so black numbers remain ultra-legible
+    intensity = min(max(int(abs(val) * 800), 8), 38)
     if val > 0:
         return rf"\cellcolor{{posgreen!{intensity}!white}}{cell}"
     return rf"\cellcolor{{negred!{intensity}!white}}{cell}"
@@ -1037,11 +1238,13 @@ def _build_monthly_matrix_latex(
     pos_active_monthly: Dict[Tuple[int, int], Tuple[int, int]],
     pos_active_ytd: Dict[int, Tuple[int, int]],
     show_pct: bool = False,
+    show_breadth_sublabels: bool = True,
     apply_fees: bool = True,
     mgt_fee_annual: float = 0.005,
     perf_fee: float = 0.20,
+    table_frame: str = "rounded",
 ) -> str:
-    """Build overflow-proof Year x Month + YTD return matrix box."""
+    """Build crisp Year x Month + YTD return matrix matching the unified institutional table grammar."""
 
     def fmt_sub(counts: Optional[Tuple[int, int]]) -> Optional[str]:
         if not counts or counts[1] == 0:
@@ -1052,34 +1255,75 @@ def _build_monthly_matrix_latex(
         return f"{n_pos}/{n_act}"
 
     rows_tex = []
-    for year in monthly_df.index:
+    years_list = list(monthly_df.index)
+    for idx_y, year in enumerate(years_list):
         row = monthly_df.loc[year]
         m_cells = [
-            _format_monthly_cell(row[m], fmt_sub(pos_active_monthly.get((int(year), m))), is_ytd=False)
+            _format_monthly_cell(
+                row[m],
+                fmt_sub(pos_active_monthly.get((int(year), m))),
+                is_ytd=False,
+                show_breadth_sublabels=show_breadth_sublabels,
+            )
             for m in range(1, 13)
         ]
-        ytd_cell = _format_monthly_cell(row["YTD"], fmt_sub(pos_active_ytd.get(int(year))), is_ytd=True)
-        rows_tex.append(rf"\textbf{{{int(year)}}} & " + " & ".join(m_cells + [ytd_cell]) + r" \\")
+        ytd_cell = _format_monthly_cell(
+            row["YTD"],
+            fmt_sub(pos_active_ytd.get(int(year))),
+            is_ytd=True,
+            show_breadth_sublabels=show_breadth_sublabels,
+        )
+        sep = r" \tblrowrule" if idx_y < len(years_list) - 1 else ""
+        rows_tex.append(
+            rf"\hspace{{2pt}}{{\heavyfont {int(year)}}} & " + " & ".join(m_cells + [ytd_cell]) + rf" \\{sep}"
+        )
 
     fee_note = (
         f"Simulated net monthly returns (6-month rebalanced target allocation; modeled with {mgt_fee_annual*100:.2f}\\% p.a. management fee and {perf_fee*100:.0f}\\% HWM performance fee; see Endnote 1)."
         if apply_fees
         else "Simulated gross monthly returns (6-month rebalanced target allocation; prior to AMC-level fees; see Endnote 1)."
     )
-    breadth_note = "Sub-labels indicate positive vs. active underlying strategy sleeves ($n/N$) in each period."
+    breadth_note = (
+        " Sub-labels indicate positive vs. active underlying strategy sleeves (\\textit{n}/\\textit{N}) in each period."
+        if show_breadth_sublabels
+        else ""
+    )
 
-    return rf"""\begin{{tcolorbox}}[colback=white, colframe=primary, title=\textbf{{\small\strut Simulated Historical Net Monthly Returns ($\%$)\textsuperscript{{1}}}}, fonttitle=\sffamily\bfseries\small, arc=4pt, boxrule=0.85pt, toptitle=3.5pt, bottomtitle=3.5pt, left=3pt, right=3pt, top=1.5pt, bottom=2pt, colbacktitle=primary, halign title=center]
-\renewcommand{{\arraystretch}}{{1.12}}
-\setlength{{\tabcolsep}}{{2pt}}
-\footnotesize
-\begin{{tabularx}}{{\textwidth}}{{l *{{12}}{{>{{\centering\arraybackslash}}X}} >{{\centering\arraybackslash}}p{{1.20cm}}}}
-\rowcolor{{primary!8!white}}
-\textbf{{Year}} & \textbf{{Jan}} & \textbf{{Feb}} & \textbf{{Mar}} & \textbf{{Apr}} & \textbf{{May}} & \textbf{{Jun}} & \textbf{{Jul}} & \textbf{{Aug}} & \textbf{{Sep}} & \textbf{{Oct}} & \textbf{{Nov}} & \textbf{{Dec}} & \textbf{{YTD}} \\
+    stretch = "1.12" if show_breadth_sublabels else "1.34"
+    footnote_tex = (
+        rf"\vspace{{2.5pt}}"
+        "\n"
+        rf"\par\noindent{{\fontsize{{6.25}}{{7.5}}\selectfont\textcolor{{inkblack}}{{\textsuperscript{{1}}\,{fee_note}{breadth_note}}}}}"
+    )
+
+    if table_frame == "rounded":
+        return rf"""\insttableopencenter{{Simulated Historical Net Monthly Returns (\%)\textsuperscript{{1}}}}
+{{\renewcommand{{\arraystretch}}{{{stretch}}}%
+\setlength{{\tabcolsep}}{{2pt}}%
+\fontsize{{7.8}}{{9.2}}\selectfont
+\begin{{tabularx}}{{\linewidth}}{{@{{}}l *{{12}}{{>{{\centering\arraybackslash}}X}} !{{\color{{hairline}}\vrule width 0.5pt}} >{{\centering\arraybackslash}}p{{1.22cm}}@{{}}}}
+\tbltopstrut\hspace{{2pt}}\textbf{{Year}} & \textbf{{Jan}} & \textbf{{Feb}} & \textbf{{Mar}} & \textbf{{Apr}} & \textbf{{May}} & \textbf{{Jun}} & \textbf{{Jul}} & \textbf{{Aug}} & \textbf{{Sep}} & \textbf{{Oct}} & \textbf{{Nov}} & \textbf{{Dec}} & {{\heavyfont YTD}} \\
+\tblheadrule
 {chr(10).join(rows_tex)}
-\end{{tabularx}}
-\vspace{{2pt}}
-\par\noindent{{\fontsize{{6.4}}{{7.6}}\selectfont\textcolor{{mutedtext}}{{\textsuperscript{{1}}\,{fee_note} {breadth_note}}}}}
-\end{{tcolorbox}}"""
+\end{{tabularx}}}}%
+{footnote_tex}
+\insttableclose"""
+
+    pad_note_left = r"\hspace{4pt}" if table_frame == "boxed" else ""
+    pad_note_bot = r"\vspace{2.5pt}" if table_frame == "boxed" else ""
+    return rf"""\insttableopencenter{{Simulated Historical Net Monthly Returns (\%)\textsuperscript{{1}}}}
+{{\renewcommand{{\arraystretch}}{{{stretch}}}%
+\setlength{{\tabcolsep}}{{2pt}}%
+\fontsize{{7.8}}{{9.2}}\selectfont
+\begin{{tabularx}}{{\linewidth}}{{@{{}}l *{{12}}{{>{{\centering\arraybackslash}}X}} !{{\color{{hairline}}\vrule width 0.5pt}} >{{\centering\arraybackslash}}p{{1.22cm}}@{{}}}}
+\tbltopstrut\hspace{{2pt}}\textbf{{Year}} & \textbf{{Jan}} & \textbf{{Feb}} & \textbf{{Mar}} & \textbf{{Apr}} & \textbf{{May}} & \textbf{{Jun}} & \textbf{{Jul}} & \textbf{{Aug}} & \textbf{{Sep}} & \textbf{{Oct}} & \textbf{{Nov}} & \textbf{{Dec}} & {{\heavyfont YTD}} \\
+\tblheadrule
+{chr(10).join(rows_tex)}
+\tblbotrule
+\end{{tabularx}}}}%
+\insttableclose
+\vspace{{2.5pt}}
+\par\noindent{pad_note_left}{{\fontsize{{6.3}}{{7.6}}\selectfont\textcolor{{inkblack}}{{\textsuperscript{{1}}\,{fee_note}{breadth_note}}}}}{pad_note_bot}"""
 
 
 def _build_legal_appendix_page(
@@ -1094,8 +1338,8 @@ def _build_legal_appendix_page(
 ) -> str:
     """
     Build the institutional Important Disclosures, Risk Factors, Selling Restrictions & Legal Notice page.
-    Structured after Boothbay Page 2 & Daoyi Page 2, tailored precisely to Swiss FinSA/CISA/FinIA,
-    Guernsey PCC law (AIS PCC Limited), and the Athénée Lazarus Alpha Indicative Termsheet.
+    Tailored precisely to Swiss FinSA/CISA/FinIA, Guernsey PCC law (AIS PCC Limited),
+    and the Athénée Lazarus Alpha Indicative Termsheet.
     """
     header = _latex_page_header(
         title="Important Disclosures, Risk Factors \\& Legal Notice",
@@ -1123,14 +1367,14 @@ def _build_legal_appendix_page(
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 {header}
 
-\begin{{tcolorbox}}[colback=cardbg, colframe=accent, boxrule=0.7pt, leftrule=3pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
-\fontsize{{6.8}}{{8.2}}\selectfont\textcolor{{primary}}{{%
+\begin{{tcolorbox}}[arc=3pt, colback=softtint, colframe=blueaccent, boxrule=0.60pt, left=6.5pt, right=6.5pt, top=4.5pt, bottom=4.5pt, before skip=0pt, after skip=0pt]
+\fontsize{{6.7}}{{8.1}}\selectfont\textcolor{{inkblack}}{{%
 \textbf{{IMPORTANT — MARKETING MATERIAL — NOT AN OFFER OR PROSPECTUS:}} THIS DOCUMENT QUALIFIES AS MARKETING MATERIAL / ADVERTISING WITHIN THE MEANING OF ART. 68 OF THE SWISS FINANCIAL SERVICES ACT (\textbf{{FinSA / FIDLEG}}). IT DOES \textbf{{NOT}} CONSTITUTE A PROSPECTUS, A KEY INFORMATION DOCUMENT (KID), AN OFFER TO SELL, OR THE SOLICITATION OF AN OFFER TO BUY UNITS OR INTERESTS IN \textbf{{ATH\'EN\'EE LAZARUS ALPHA}} (ISIN: {escape_latex(meta['isin'])} / VALOREN: {escape_latex(meta['valoren'])}, THE ``\textbf{{PRODUCT}}'') OR ANY OTHER FINANCIAL INSTRUMENT. ANY INVESTMENT MAY BE MADE SOLELY ON THE BASIS OF THE OFFICIAL ISSUING DOCUMENTATION, COMPRISING THE BASE PROSPECTUS DATED {escape_latex(meta['base_prospectus_date'])}, THE FINAL TERMS DATED {escape_latex(meta['final_terms_date'])} (AS AMENDED), AND THE ARTICLES OF INCORPORATION OF \textbf{{AIS PCC LIMITED}} (TOGETHER, THE ``\textbf{{ISSUING DOCUMENTATION}}''), WHICH ARE AVAILABLE FREE OF CHARGE FROM THE ISSUER (\href{{mailto:{meta['issuer_email']}}}{{{escape_latex(meta['issuer_email'])}}}) OR THE INVESTMENT MANAGER. IN THE EVENT OF ANY DISCREPANCY BETWEEN THIS DOCUMENT AND THE ISSUING DOCUMENTATION, THE ISSUING DOCUMENTATION SHALL PREVAIL.%
 }}
 \end{{tcolorbox}}
 
-\vspace{{0.35em}}
-{{\fontsize{{6.85}}{{8.25}}\selectfont\color{{primary}}
+\vspace{{0.42em}}
+{{\fontsize{{6.8}}{{8.2}}\selectfont\color{{inkblack}}
 \textbf{{1. Product Structure, Issuer \& Regulatory Status (Non-CISA / Non-Supervised Issuer).}}
 The Product is an Actively Managed Certificate (\textbf{{AMC}}; Dynamic Tracker-Certificate, SSPA Code 1300) structured as a limited-recourse debt obligation linked synthetically to a notional, actively managed multi-strategy basket of underlying hedge fund sleeves and cash. \textbf{{AMCs do not constitute collective investment schemes within the meaning of the Swiss Federal Act on Collective Investment Schemes (CISA / KAG) and are therefore neither governed by CISA nor subject to authorization or supervision by the Swiss Financial Market Supervisory Authority (FINMA).}} Accordingly, holders of the Product do not benefit from the specific investor protections provided under CISA and bear full issuer/cell counterparty risk. The Issuer, \textbf{{AIS PCC Limited}} (Registration No. 68802), was incorporated on 15 February 2021 as a protected cell company limited by shares under the laws of Guernsey (registered office: {escape_latex(meta['issuer_address'])}). Under Guernsey law, each cell (including the \textit{{{escape_latex(meta['issuer_cell'])}}}) is a legally segregated protected cell of assets and liabilities. \textbf{{IMPORTANT: AIS PCC Limited and its cells are neither licensed nor registered in Guernsey by the Guernsey Financial Services Commission (GFSC), nor supervised by FINMA or any other Swiss supervisory authority, and neither the GFSC nor FINMA has reviewed or approved the Product or this document.}}
 
@@ -1159,12 +1403,13 @@ References to the S\&P 500 Index (``SPX'') are included strictly for information
 The Product is distributed strictly by way of \textbf{{private placement}} and may not be issued to more than \textbf{{50 investors}}; public distribution is strictly prohibited. \textbf{{Switzerland:}} In and from Switzerland, the Product may be offered or sold exclusively to \textbf{{Institutional and Professional Clients}} under FinSA and \textbf{{Qualified Investors}} pursuant to Art. 10 para. 3 and 3ter CISA. \textbf{{Restricted Jurisdictions:}} Neither this document nor the Product may be offered, sold, distributed, or subscribed in or to persons located in or residents/nationals of: the \textbf{{United States of America (including U.S. Persons)}}, \textbf{{United Kingdom}}, \textbf{{Canada}}, \textbf{{Cayman Islands}}, \textbf{{Guernsey}}, \textbf{{Russian Federation}}, \textbf{{Belarus}}, \textbf{{Ukraine}}, \textbf{{Iran}}, \textbf{{North Korea}}, \textbf{{Syria}}, \textbf{{Myanmar}}, \textbf{{Venezuela}}, \textbf{{Yemen}}, Albania, Barbados, Cambodia, Colombia, Haiti, Jamaica, Nicaragua, Pakistan, Vanuatu, \textbf{{all African countries except Mauritius and South Africa}}, \textbf{{all Commonwealth of Independent States (CIS) countries}}, or any person, entity, or jurisdiction subject to sanctions imposed by \textbf{{OFAC}}, the \textbf{{UN Security Council}}, the \textbf{{European Union}}, \textbf{{UK HMT}}, \textbf{{Guernsey}}, or \textbf{{Swiss SECO}}. \textbf{{Governing Law \& Jurisdiction:}} Swiss law (excluding PILA and CISG); exclusive place of jurisdiction is the Courts of Geneva, Switzerland.\par
 }}
 
-\vspace{{0.45em}}
-\begin{{tcolorbox}}[colback=white, colframe=cardborder, title=\textbf{{\scriptsize\strut Endnotes \& Quantitative Methodology}}, fonttitle=\sffamily\bfseries\scriptsize\color{{primary}}, arc=3pt, boxrule=0.7pt, toptitle=2.5pt, bottomtitle=2.5pt, left=6pt, right=6pt, top=3pt, bottom=3pt, colbacktitle=cardbg]
-{{\fontsize{{6.4}}{{7.6}}\selectfont\color{{primary}}
-\begin{{enumerate}}[leftmargin=1.2em, itemsep=1.2pt, topsep=0pt, parsep=0pt]
+\vspace{{0.50em}}
+\begin{{tcolorbox}}[arc=3.5pt, colback=white, colframe=blueaccent, boxrule=0.55pt, left=6.5pt, right=6.5pt, top=4.5pt, bottom=4.5pt, before skip=0pt, after skip=0pt]
+{{\fontsize{{6.7}}{{8.0}}\selectfont\bfseries\textcolor{{blueaccent}}{{\trackedcaps{{Endnotes \& Quantitative Methodology}}}}}}\\[3pt]
+{{\fontsize{{6.35}}{{7.6}}\selectfont\color{{inkblack}}
+\begin{{enumerate}}[leftmargin=1.2em, itemsep=1.3pt, topsep=0pt, parsep=0pt]
     \item \textbf{{Simulated Net Returns \& Fee Schedule:}} Backtested monthly returns reflect 6-month rebalancing to initial target allocations across available underlying sleeves (reweighted pro-rata to 100\% where historical track records start later), simulated using {sim_fee_desc}. Official Termsheet AMC fees: Management Fee {escape_latex(meta['management_fee'])}; Running Fee {escape_latex(meta['running_fee'])}; Performance Fee {escape_latex(meta['performance_fee'])}; plus underlying broker/custody fees.
-    \item \textbf{{Breadth Indicators ($n/N$):}} Sub-labels in the monthly matrix denote the count of underlying strategy sleeves posting positive returns ($n$) out of total active sleeves with reported data ($N$) during that month or calendar year.
+    \item \textbf{{Breadth Indicators (\textit{{n}}/\textit{{N}}):}} Sub-labels in the monthly matrix denote the count of underlying strategy sleeves posting positive returns (\textit{{n}}) out of total active sleeves with reported data (\textit{{N}}) during that month or calendar year.
     \item \textbf{{Statistical Definitions:}} CAGR is geometric annualized return $(\prod(1+r_t))^{{12/T}}-1$; Ann. Vol is $\hat{{\sigma}}_m\sqrt{{12}}$; Proxy Sharpe assumes $r_f = 0\%$ ($\bar{{r}}_{{\text{{ann}}}} / \sigma_{{\text{{ann}}}}$); Sortino uses downside deviation below 0\%; MDD is peak-to-trough compounded drawdown; Calmar is $\text{{CAGR}}/|\text{{MDD}}|$. OLS Alpha ($\alpha_{{\text{{ann}}}} = 12\alpha_m$) and Beta ($\beta$) are estimated against monthly S\&P 500 returns.
     \item \textbf{{Benchmark \& Underlying Sleeve Data:}} {endnote_4}
 \end{{enumerate}}\par
@@ -1194,6 +1439,10 @@ def build_full_factsheet_latex(
     mgt_fee_annual: float = 0.005,
     perf_fee: float = 0.20,
     show_positive_as_pct: bool = False,
+    show_breadth_sublabels: bool = True,
+    theme: str = "swiss_blue",
+    table_frame: str = "rounded",
+    use_xelatex: bool = True,
     meta: Optional[Dict[str, str]] = None,
 ) -> str:
     """Assemble the complete, overflow-proof multi-page institutional Factsheet LaTeX document."""
@@ -1208,6 +1457,9 @@ def build_full_factsheet_latex(
         doc_title=f"{m['product_name']} — Factsheet",
         generated_str=generated_str,
         as_of_str=as_of_str,
+        theme=theme,
+        use_xelatex=use_xelatex,
+        table_frame=table_frame,
     )
 
     page1_header = _latex_page_header(
@@ -1229,47 +1481,62 @@ def build_full_factsheet_latex(
         pos_active_monthly=pos_active_monthly,
         pos_active_ytd=pos_active_ytd,
         show_pct=show_positive_as_pct,
+        show_breadth_sublabels=show_breadth_sublabels,
         apply_fees=apply_fees,
         mgt_fee_annual=mgt_fee_annual,
         perf_fee=perf_fee,
+        table_frame=table_frame,
     )
 
-    # Page 1: Side-by-side Performance Statistics (vs. S&P 500) & Market Neutrality Diagnostics
+    # Page 1: Side-by-side Performance Statistics & Market Neutrality (unified sharp Blue-header tables)
     s = strat_stats_fmt
     b = sp500_stats_fmt
-    stats_panels = rf"""\noindent
-\begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Performance \& Risk Statistics (Simulated Net)\textsuperscript{{3}}}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3pt, bottomtitle=3pt, left=4.5pt, right=4.5pt, top=1.5pt, bottom=1.5pt, colbacktitle=primary]
-\renewcommand{{\arraystretch}}{{1.22}}
-\setlength{{\tabcolsep}}{{2.5pt}}
-\scriptsize
-\begin{{tabular*}}{{\textwidth}}{{@{{\extracolsep{{\fill}}}} l r r @{{}}}}
-\rowcolor{{primary!9!white}}[0pt][0pt] \textbf{{\textcolor{{primary}}{{Metric}}}} & \textbf{{\textcolor{{primary}}{{Lazarus Alpha}}}} & \textbf{{\textcolor{{mutedtext}}{{S\&P 500}}}} \\
-\textbf{{CAGR (Annualized)}} & \textbf{{{escape_latex(s.get('CAGR', '--'))}}} & \textcolor{{mutedtext}}{{{escape_latex(b.get('CAGR', '--'))}}} \\
-\rowcolor{{cardbg}}[0pt][0pt] \textbf{{Cumulative Return}} & {escape_latex(s.get('Cum Return', '--'))} & \textcolor{{mutedtext}}{{{escape_latex(b.get('Cum Return', '--'))}}} \\
-\textbf{{Annualized Volatility}} & {escape_latex(s.get('Std', '--'))} & \textcolor{{mutedtext}}{{{escape_latex(b.get('Std', '--'))}}} \\
-\rowcolor{{cardbg}}[0pt][0pt] \textbf{{Proxy Sharpe Ratio ($r_f=0\%$)}} & \textbf{{{escape_latex(s.get('Proxy Sharpe', '--'))}}} & \textcolor{{mutedtext}}{{{escape_latex(b.get('Proxy Sharpe', '--'))}}} \\
-\textbf{{Sortino / Calmar Ratio}} & {escape_latex(s.get('Sortino', '--'))} / {escape_latex(s.get('Calmar', '--'))} & \textcolor{{mutedtext}}{{{escape_latex(b.get('Sortino', '--'))} / {escape_latex(b.get('Calmar', '--'))}}} \\
-\rowcolor{{cardbg}}[0pt][0pt] \textbf{{Maximum Drawdown (MDD)}} & \textbf{{{escape_latex(s.get('MDD', '--'))}}} & \textcolor{{mutedtext}}{{{escape_latex(b.get('MDD', '--'))}}} \\
-\textbf{{Best / Worst Month}} & {escape_latex(s.get('Best Month', '--'))} / {escape_latex(s.get('Worst Month', '--'))} & \textcolor{{mutedtext}}{{{escape_latex(b.get('Best Month', '--'))} / {escape_latex(b.get('Worst Month', '--'))}}} \\
-\end{{tabular*}}
-\end{{tcolorbox}}\hfill
-\begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Market Neutrality \& Equity Sensitivity (vs. S\&P 500)\textsuperscript{{3}}}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3pt, bottomtitle=3pt, left=4.5pt, right=4.5pt, top=1.5pt, bottom=1.5pt, colbacktitle=primary]
-\renewcommand{{\arraystretch}}{{1.22}}
-\setlength{{\tabcolsep}}{{2.5pt}}
-\scriptsize
-\begin{{tabular*}}{{\textwidth}}{{@{{\extracolsep{{\fill}}}} l r @{{}}}}
-\rowcolor{{primary!9!white}}[0pt][0pt] \textbf{{\textcolor{{primary}}{{Indicator}}}} & \textbf{{\textcolor{{primary}}{{Estimate}}}} \\
-\textbf{{Annualized OLS Alpha ($t$-stat)}} & \textbf{{{escape_latex(s.get('Alpha (t-stat)', '--'))}}} \\
-\rowcolor{{cardbg}}[0pt][0pt] \textbf{{Equity Market Beta ($\beta_{{\text{{SPX}}}}$)}} & \textbf{{{escape_latex(s.get('Beta', '--'))}}} \\
-\textbf{{Pearson Correlation to S\&P 500}} & {escape_latex(s.get('Corr SP500', '--'))} \\
-\rowcolor{{cardbg}}[0pt][0pt] \textbf{{Positive Months (Hit Rate)}} & \textbf{{{escape_latex(s.get('Pos Months', '--'))}}} \\
-\textbf{{Crisis Hit Rate (Pos. when SPX $<0$)}} & \textbf{{{escape_latex(s.get('Crisis Hit Rate', '--'))}}} \\
-\rowcolor{{cardbg}}[0pt][0pt] \textbf{{Upside / Downside Capture Ratio}} & {escape_latex(s.get('Up Capture', '--'))} / {escape_latex(s.get('Down Capture', '--'))} \\
-\textbf{{Simulated Track Record Length}} & {escape_latex(str(s.get('N Months', '--')))} Months \\
-\end{{tabular*}}
-\end{{tcolorbox}}"""
+    rf0 = _tex_sym("rf0", use_xelatex)
+    beta_spx = _tex_sym("beta_spx", use_xelatex)
+    lt0 = _tex_sym("lt0", use_xelatex)
+    tstat = _tex_sym("tstat", use_xelatex)
 
-    # Page 2: Target Strategy Allocation Table (cleanly scales from 5 to 16 sleeves with ZERO overflow)
+    stats_panels = rf"""\noindent
+\begin{{minipage}}[t]{{0.488\textwidth}}
+\insttableopen{{Performance \& Risk Statistics (Simulated Net)\textsuperscript{{3}}}}
+{{\renewcommand{{\arraystretch}}{{1.28}}%
+\setlength{{\tabcolsep}}{{4pt}}%
+\fontsize{{7.4}}{{8.8}}\selectfont
+\begin{{tabular*}}{{\linewidth}}{{@{{\hspace{{4.5pt}}}}l@{{\extracolsep{{\fill}}}}rr@{{\hspace{{4.5pt}}}}}}
+\tbltopstrut\textbf{{Metric}} & \textbf{{Lazarus Alpha}} & \textbf{{S\&P 500}} \\
+\tblheadrule
+CAGR (Annualized) & \textbf{{{escape_latex(s.get('CAGR', '--'))}}} & {escape_latex(b.get('CAGR', '--'))} \\ \tblrowrule
+Cumulative Return & \textbf{{{escape_latex(s.get('Cum Return', '--'))}}} & {escape_latex(b.get('Cum Return', '--'))} \\ \tblrowrule
+Annualized Volatility & \textbf{{{escape_latex(s.get('Std', '--'))}}} & {escape_latex(b.get('Std', '--'))} \\ \tblrowrule
+Proxy Sharpe Ratio ({rf0}) & \textbf{{{escape_latex(s.get('Proxy Sharpe', '--'))}}} & {escape_latex(b.get('Proxy Sharpe', '--'))} \\ \tblrowrule
+Sortino / Calmar Ratio & \textbf{{{escape_latex(s.get('Sortino', '--'))} / {escape_latex(s.get('Calmar', '--'))}}} & {escape_latex(b.get('Sortino', '--'))} / {escape_latex(b.get('Calmar', '--'))} \\ \tblrowrule
+Maximum Drawdown (MDD) & \textbf{{{escape_latex(s.get('MDD', '--'))}}} & {escape_latex(b.get('MDD', '--'))} \\ \tblrowrule
+Best / Worst Month & {escape_latex(s.get('Best Month', '--'))} / {escape_latex(s.get('Worst Month', '--'))} & {escape_latex(b.get('Best Month', '--'))} / {escape_latex(b.get('Worst Month', '--'))} \\
+\tblbotrule
+\end{{tabular*}}}}%
+\insttableclose
+\end{{minipage}}\hfill
+\begin{{minipage}}[t]{{0.488\textwidth}}
+\insttableopen{{Market Neutrality \& Equity Sensitivity (vs. S\&P 500)\textsuperscript{{3}}}}
+{{\renewcommand{{\arraystretch}}{{1.28}}%
+\setlength{{\tabcolsep}}{{4pt}}%
+\fontsize{{7.4}}{{8.8}}\selectfont
+\begin{{tabular*}}{{\linewidth}}{{@{{\hspace{{4.5pt}}}}l@{{\extracolsep{{\fill}}}}r@{{\hspace{{4.5pt}}}}}}
+\tbltopstrut\textbf{{Indicator}} & \textbf{{Estimate}} \\
+\tblheadrule
+Annualized OLS Alpha ({tstat}) & \textbf{{{escape_latex(s.get('Alpha (t-stat)', '--'))}}} \\ \tblrowrule
+Equity Market Beta ({beta_spx}) & \textbf{{{escape_latex(s.get('Beta', '--'))}}} \\ \tblrowrule
+Pearson Correlation to S\&P 500 & \textbf{{{escape_latex(s.get('Corr SP500', '--'))}}} \\ \tblrowrule
+Positive Months (Hit Rate) & \textbf{{{escape_latex(s.get('Pos Months', '--'))}}} \\ \tblrowrule
+Crisis Hit Rate (Pos. when SPX {lt0}) & \textbf{{{escape_latex(s.get('Crisis Hit Rate', '--'))}}} \\ \tblrowrule
+Upside / Downside Capture Ratio & \textbf{{{escape_latex(s.get('Up Capture', '--'))} / {escape_latex(s.get('Down Capture', '--'))}}} \\ \tblrowrule
+Simulated Track Record Length & {escape_latex(str(s.get('N Months', '--')))} Months \\
+\tblbotrule
+\end{{tabular*}}}}%
+\insttableclose
+\end{{minipage}}"""
+
+    # Page 2: Target Strategy Allocation Table (clean hairline rows, zero zebra striping)
     alloc_rows = []
     desc_map = dict(DEFAULT_FUND_DESCRIPTIONS)
     if fund_descriptions:
@@ -1285,10 +1552,9 @@ def build_full_factsheet_latex(
             "Uncorrelated alternative alpha sleeve selected for idiosyncratic return generation and low equity beta.",
         )
         pct = (alloc_val / total_alloc * 100.0) if total_alloc > 0 else 0.0
-        row_bg = r"\rowcolor{cardbg}" if idx_r % 2 == 1 else ""
         alloc_rows.append(
-            f"{row_bg} \\textbf{{{escape_latex(strat_name)}}} & {escape_latex(desc_text)} & "
-            f"\\textbf{{\\textcolor{{accent}}{{{pct:.1f}\\%}}}} \\\\"
+            f"\\textbf{{{escape_latex(strat_name)}}} & {escape_latex(desc_text)} & "
+            f"\\textbf{{\\textcolor{{blueaccent}}{{{pct:.1f}\\%}}}} \\\\ \\tblrowrule"
         )
 
     page2_header = _latex_page_header(
@@ -1300,7 +1566,7 @@ def build_full_factsheet_latex(
         compact=True,
     )
 
-    # Page 3: Overflow-proof Detailed Strategy Statistics Table via \resizebox{\textwidth}{!}
+    # Page 3: Native-scale Strategy Statistics Table (no \resizebox distortion, no box-in-box)
     stat_cols = [
         "CAGR",
         "Std",
@@ -1316,10 +1582,13 @@ def build_full_factsheet_latex(
         "N Months",
     ]
     fund_stat_rows = []
+    n_fund_rows = len(funds_stats_df)
     for idx_r, (idx_name, row) in enumerate(funds_stats_df.iterrows()):
         vals = [escape_latex(str(row.get(c, "--"))) for c in stat_cols]
-        bg = r"\rowcolor{cardbg}" if idx_r % 2 == 1 else ""
-        fund_stat_rows.append(f"{bg} \\textbf{{{escape_latex(idx_name)}}} & " + " & ".join(vals) + r" \\")
+        sep = r" \tblrowrule" if idx_r < n_fund_rows - 1 else ""
+        fund_stat_rows.append(
+            f"\\textbf{{{escape_latex(idx_name)}}} & " + " & ".join(vals) + rf" \\{sep}"
+        )
 
     page3_header = _latex_page_header(
         title="Underlying Strategy Quantitative Diagnostics",
@@ -1366,20 +1635,21 @@ def build_full_factsheet_latex(
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 {page1_header}
 
-\begin{{tcolorbox}}[boxrule=0.5pt, leftrule=3.5pt, colframe=accent, colback=cardbg, arc=2pt, left=7pt, right=7pt, top=5pt, bottom=5pt]
-\textbf{{\small \textcolor{{primary}}{{Investment Objective \& Strategy Overview}}}}\\[2.5pt]
-\footnotesize\textcolor{{primary}}{{
-\textbf{{Ath\'en\'ee Lazarus Alpha}} is an Actively Managed Certificate (AMC) managed by Ath\'en\'ee Investment SA designed to deliver consistent, uncorrelated absolute returns across equity market cycles. The portfolio allocates to a curated basket of niche, systematic, and high-turnover capacity-constrained hedge fund strategies capturing pure idiosyncratic alpha. By combining orthogonal return streams with disciplined risk governance, the Product targets a zero-beta profile balancing strong risk-adjusted compounding with rigorous drawdown mitigation.
-}}
+\noindent
+\begin{{tcolorbox}}[arc=3pt, colback=white, colframe=blueaccent, boxrule=0.55pt, leftrule=2.6pt, left=7pt, right=7pt, top=4.5pt, bottom=4.5pt, before skip=0pt, after skip=0pt]
+{{\fontsize{{6.8}}{{8.2}}\selectfont\bfseries\textcolor{{blueaccent}}{{\trackedcaps{{Investment Objective \& Strategy Overview}}}}}}\\[2.5pt]
+{{\fontsize{{7.9}}{{10.2}}\selectfont\textcolor{{inkblack}}{{%
+\textbf{{Ath\'en\'ee Lazarus Alpha}} is an Actively Managed Certificate (AMC) managed by Ath\'en\'ee Investment SA designed to deliver consistent, uncorrelated absolute returns across equity market cycles. The portfolio allocates to a curated basket of niche, systematic, and high-turnover capacity-constrained hedge fund strategies capturing pure idiosyncratic alpha. By combining orthogonal return streams with disciplined risk governance, the Product targets a zero-beta profile balancing strong risk-adjusted compounding with rigorous drawdown mitigation.%
+}}}}
 \end{{tcolorbox}}
 
-\vspace{{0.48em}}
+\vspace{{0.62em}}
 {monthly_box}
 
-\vspace{{0.50em}}
+\vspace{{0.65em}}
 {stats_panels}
 
-\vspace{{0.50em}}
+\vspace{{0.60em}}
 \begin{{center}}
     \includegraphics[width=\textwidth, height=0.295\textheight, keepaspectratio]{{combined_growth_worst20_sp500.pdf}}
 \end{{center}}
@@ -1390,63 +1660,70 @@ def build_full_factsheet_latex(
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 {page2_header}
 
-\begin{{tcolorbox}}[colback=white, colframe=primary, title=\textbf{{\small\strut Target Strategy Allocation \& Sleeve Profiles}}, fonttitle=\sffamily\bfseries\small, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=5pt, right=5pt, top=2.5pt, bottom=2.5pt, colbacktitle=primary]
-\renewcommand{{\arraystretch}}{{1.22}}
-\setlength{{\tabcolsep}}{{4pt}}
-\scriptsize
-\begin{{tabularx}}{{\textwidth}}{{>{{\raggedright\arraybackslash}}p{{4.3cm}} >{{\raggedright\arraybackslash}}X >{{\raggedleft\arraybackslash}}p{{1.45cm}}}}
-\rowcolor{{primary!9!white}}
-\textbf{{\textcolor{{primary}}{{Strategy Sleeve}}}} & \textbf{{\textcolor{{primary}}{{Mandate \& Alpha Edge}}}} & \textbf{{\textcolor{{primary}}{{Target Wt.}}}} \\
+\insttableopen{{Target Strategy Allocation \& Sleeve Profiles}}
+{{\renewcommand{{\arraystretch}}{{1.30}}%
+\setlength{{\tabcolsep}}{{4.5pt}}%
+\fontsize{{7.4}}{{9.0}}\selectfont
+\begin{{tabularx}}{{\linewidth}}{{@{{\hspace{{4.5pt}}}}>{{\raggedright\arraybackslash}}p{{4.35cm}} >{{\raggedright\arraybackslash}}X >{{\raggedleft\arraybackslash}}p{{1.45cm}}@{{\hspace{{4.5pt}}}}}}
+\tbltopstrut\textbf{{Strategy Sleeve}} & \textbf{{Mandate \& Alpha Edge}} & \textbf{{Target Wt.}} \\
+\tblheadrule
 {chr(10).join(alloc_rows)}
-\rowcolor{{primary!6!white}}
-\textbf{{\textcolor{{primary}}{{Total Model Portfolio ({n_strats} Sleeves)}}}} & \textcolor{{mutedtext}}{{\textit{{Illustrative target weights; subject to discretionary active rebalancing by the Investment Manager.}}}} & \textbf{{\textcolor{{primary}}{{100.0\%}}}} \\
-\end{{tabularx}}
-\end{{tcolorbox}}
+\rowcolor{{softtint}}
+{{\heavyfont Total Model Portfolio ({n_strats} Sleeves)}} & \textit{{Illustrative target weights; subject to discretionary active rebalancing by the Investment Manager.}} & {{\heavyfont \textcolor{{blueaccent}}{{100.0\%}}}} \\
+\tblbotrule
+\end{{tabularx}}}}%
+\insttableclose
 
-\vspace{{0.55em}}
+\vspace{{0.75em}}
 
 \noindent
-\begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Product Key Terms (Indicative Termsheet)}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=4.5pt, right=4.5pt, top=2pt, bottom=2pt, colbacktitle=primary]
-\renewcommand{{\arraystretch}}{{1.26}}
-\setlength{{\tabcolsep}}{{2.5pt}}
-\scriptsize
-\begin{{tabularx}}{{\textwidth}}{{l >{{\raggedleft\arraybackslash}}X}}
-\rowcolor{{cardbg}} \textbf{{Legal Structure}} & {escape_latex(m['sspa_type'])} \\
-\textbf{{ISIN / Valoren}} & \textbf{{{escape_latex(m['isin'])}}} / {escape_latex(m['valoren'])} \\
-\rowcolor{{cardbg}} \textbf{{Currency / Issue Price}} & {escape_latex(m['currency'])} / {escape_latex(m['issue_price'])} \\
-\textbf{{Issue Size}} & Up to USD 10M (reopening clause) \\
-\rowcolor{{cardbg}} \textbf{{Issue Date / Maturity}} & {escape_latex(m['issue_date'])} / Open-ended \\
-\textbf{{Offering Type}} & Private Placement (Not Listed; max. 50) \\
-\rowcolor{{cardbg}} \textbf{{Min. Trade Size}} & {escape_latex(m['min_trade_size'])} \\
-\textbf{{Lock-Up Period}} & {escape_latex(m['lock_up'])} \\
-\rowcolor{{cardbg}} \textbf{{Secondary Liquidity}} & {escape_latex(m['liquidity'])} \\
-\textbf{{Management Fee}} & {escape_latex(m['management_fee'])} \\
-\rowcolor{{cardbg}} \textbf{{Running Fee}} & {escape_latex(m['running_fee'])} \\
-\textbf{{Performance Fee}} & {escape_latex(m['performance_fee'])} \\
-\end{{tabularx}}
-\end{{tcolorbox}}\hfill
-\begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Parties, Service Providers \& Governance}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=4.5pt, right=4.5pt, top=2pt, bottom=2pt, colbacktitle=primary]
-\renewcommand{{\arraystretch}}{{1.26}}
-\setlength{{\tabcolsep}}{{2.5pt}}
-\scriptsize
-\begin{{tabularx}}{{\textwidth}}{{l >{{\raggedleft\arraybackslash}}X}}
-\rowcolor{{cardbg}} \textbf{{Issuer}} & \textbf{{AIS PCC Limited}} (Reg. No. 68802) \\
-\textbf{{Protected Cell}} & {escape_latex(m['issuer_cell'])} \\
-\rowcolor{{cardbg}} \textbf{{Investment Manager}} & \textbf{{{escape_latex(m['investment_manager'])}}} \\
-\textbf{{IM Supervision}} & FINMA Reg. No. {escape_latex(m['im_finma_reg'])} ({escape_latex(m['im_so'])}) \\
-\rowcolor{{cardbg}} \textbf{{IM UID / Domicile}} & {escape_latex(m['im_uid'])} / Geneva, CH \\
-\textbf{{Distributor}} & {escape_latex(m['investment_manager'])} \\
-\rowcolor{{cardbg}} \textbf{{Custodian \& Broker}} & {escape_latex(m['custodian_broker'])} \\
-\textbf{{Paying Agent}} & {escape_latex(m['paying_agent'])} \\
-\rowcolor{{cardbg}} \textbf{{Administrator}} & {escape_latex(m['administrator'])} \\
-\textbf{{Calculation Agent}} & {escape_latex(m['calculation_agent'])} \\
-\rowcolor{{cardbg}} \textbf{{Clearing / Depositary}} & {escape_latex(m['clearing'])} \\
-\textbf{{Governing Law}} & {escape_latex(m['governing_law'])} \\
-\end{{tabularx}}
-\end{{tcolorbox}}
+\begin{{minipage}}[t]{{0.488\textwidth}}
+\insttableopen{{Product Key Terms (Indicative Termsheet)}}
+{{\renewcommand{{\arraystretch}}{{1.30}}%
+\setlength{{\tabcolsep}}{{2pt}}%
+\fontsize{{7.1}}{{8.5}}\selectfont
+\begin{{tabularx}}{{\linewidth}}{{@{{\hspace{{2.5pt}}}}l >{{\raggedleft\arraybackslash}}X@{{\hspace{{2.5pt}}}}}}
+\tbltopstrut Legal Structure & {escape_latex(m['sspa_type'])} \\ \tblrowrule
+ISIN / Valoren & \textbf{{{escape_latex(m['isin'])}}} / {escape_latex(m['valoren'])} \\ \tblrowrule
+Currency / Issue Price & {escape_latex(m['currency'])} / {escape_latex(m['issue_price'])} \\ \tblrowrule
+Issue Size & Up to USD 10M (reopening clause) \\ \tblrowrule
+Issue Date / Maturity & {escape_latex(m['issue_date'])} / Open-ended \\ \tblrowrule
+Offering Type & Private Placement (Not Listed; max. 50) \\ \tblrowrule
+Min. Trade Size & {escape_latex(m['min_trade_size'])} \\ \tblrowrule
+Lock-Up Period & {escape_latex(m['lock_up'])} \\ \tblrowrule
+Secondary Liquidity & {escape_latex(m['liquidity'])} \\ \tblrowrule
+Management Fee & {escape_latex(m['management_fee'])} \\ \tblrowrule
+Running Fee & {escape_latex(m['running_fee'])} \\ \tblrowrule
+Performance Fee & {escape_latex(m['performance_fee'])} \\
+\tblbotrule
+\end{{tabularx}}}}%
+\insttableclose
+\end{{minipage}}\hfill
+\begin{{minipage}}[t]{{0.488\textwidth}}
+\insttableopen{{Parties, Service Providers \& Governance}}
+{{\renewcommand{{\arraystretch}}{{1.30}}%
+\setlength{{\tabcolsep}}{{2pt}}%
+\fontsize{{7.1}}{{8.5}}\selectfont
+\begin{{tabularx}}{{\linewidth}}{{@{{\hspace{{2.5pt}}}}l >{{\raggedleft\arraybackslash}}X@{{\hspace{{2.5pt}}}}}}
+\tbltopstrut Issuer & \textbf{{AIS PCC Limited}} (Reg. No. 68802) \\ \tblrowrule
+Protected Cell & {escape_latex(m['issuer_cell'])} \\ \tblrowrule
+\tbltopstrut Investment Manager & \textbf{{{escape_latex(m['investment_manager'])}}} \\ \tblrowrule
+IM Supervision & FINMA Reg. No. {escape_latex(m['im_finma_reg'])} ({escape_latex(m['im_so'])}) \\ \tblrowrule
+IM UID / Domicile & {escape_latex(m['im_uid'])} / Geneva, CH \\ \tblrowrule
+Distributor & {escape_latex(m['investment_manager'])} \\ \tblrowrule
+Custodian \& Broker & {escape_latex(m['custodian_broker'])} \\ \tblrowrule
+Paying Agent & {escape_latex(m['paying_agent'])} \\ \tblrowrule
+Administrator & {escape_latex(m['administrator'])} \\ \tblrowrule
+Calculation Agent & {escape_latex(m['calculation_agent'])} \\ \tblrowrule
+Clearing / Depositary & {escape_latex(m['clearing'])} \\ \tblrowrule
+Governing Law & {escape_latex(m['governing_law'])} \\
+\tblbotrule
+\end{{tabularx}}}}%
+\insttableclose
+\end{{minipage}}
 
-\vspace{{0.35em}}
-\noindent{{\fontsize{{6.6}}{{8.0}}\selectfont\textcolor{{mutedtext}}{{\textit{{Note: The summary above is strictly indicative and qualified in its entirety by the Base Prospectus dated {escape_latex(m['base_prospectus_date'])} and the Final Terms dated {escape_latex(m['final_terms_date'])}. Contact: \href{{mailto:{m['contact_email']}}}{{{escape_latex(m['contact_email'])}}} ({escape_latex(m['portfolio_manager'])}) $\vert$ Issuer Documentation: \href{{mailto:{m['issuer_email']}}}{{{escape_latex(m['issuer_email'])}}}.}}}}}}
+\vspace{{0.45em}}
+\noindent{{\fontsize{{6.6}}{{8.0}}\selectfont\textcolor{{footertext}}{{\textit{{Note: The summary above is strictly indicative and qualified in its entirety by the Base Prospectus dated {escape_latex(m['base_prospectus_date'])} and the Final Terms dated {escape_latex(m['final_terms_date'])}. Contact: \href{{mailto:{m['contact_email']}}}{{{escape_latex(m['contact_email'])}}} ({escape_latex(m['portfolio_manager'])}) $\vert$ Issuer Documentation: \href{{mailto:{m['issuer_email']}}}{{{escape_latex(m['issuer_email'])}}}.}}}}}}
 
 \clearpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1454,21 +1731,19 @@ def build_full_factsheet_latex(
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 {page3_header}
 
-\begin{{tcolorbox}}[colback=white, colframe=primary, title=\textbf{{\small\strut Underlying Strategy Performance \& Risk Metrics (Full Sleeve History)\textsuperscript{{4}}}}, fonttitle=\sffamily\bfseries\small, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=4pt, right=4pt, top=3pt, bottom=3pt, colbacktitle=primary]
-\renewcommand{{\arraystretch}}{{1.32}}
-\setlength{{\tabcolsep}}{{4.5pt}}
-\resizebox{{\textwidth}}{{!}}{{%
-\begin{{tabular}}{{l r r r r r r r r r r r r}}
-\toprule
-\textbf{{Strategy Sleeve}} & \textbf{{CAGR}} & \textbf{{\shortstack[r]{{Ann.\\Vol}}}} & \textbf{{\shortstack[r]{{Proxy\\Sharpe}}}} & \textbf{{MDD}} & \textbf{{Calmar}} & \textbf{{\shortstack[r]{{Pos.\\Mos}}}} & \textbf{{\shortstack[r]{{Up\\Cap.}}}} & \textbf{{\shortstack[r]{{Down\\Cap.}}}} & \textbf{{\shortstack[r]{{Alpha\\(t-stat)}}}} & \textbf{{Beta}} & \textbf{{\shortstack[r]{{Corr\\SPX}}}} & \textbf{{\shortstack[r]{{N\\Mos}}}} \\
-\midrule
+\insttableopen{{Underlying Strategy Performance \& Risk Metrics (Full Sleeve History)\textsuperscript{{4}}}}
+{{\renewcommand{{\arraystretch}}{{1.36}}%
+\setlength{{\tabcolsep}}{{2.6pt}}%
+\fontsize{{6.9}}{{8.3}}\selectfont
+\begin{{tabular*}}{{\linewidth}}{{@{{\hspace{{4.5pt}}}}l@{{\extracolsep{{\fill}}}}r r r r r r r r r r r r@{{\hspace{{4.5pt}}}}}}
+\tbltopstrut\textbf{{Strategy Sleeve}} & \textbf{{CAGR}} & \textbf{{\shortstack[r]{{Ann.\\Vol}}}} & \textbf{{\shortstack[r]{{Proxy\\Sharpe}}}} & \textbf{{MDD}} & \textbf{{Calmar}} & \textbf{{\shortstack[r]{{Pos.\\Mos}}}} & \textbf{{\shortstack[r]{{Up\\Cap.}}}} & \textbf{{\shortstack[r]{{Down\\Cap.}}}} & \textbf{{\shortstack[r]{{Alpha\\(t-stat)}}}} & \textbf{{Beta}} & \textbf{{\shortstack[r]{{Corr\\SPX}}}} & \textbf{{\shortstack[r]{{N\\Mos}}}} \\
+\tblheadrule
 {chr(10).join(fund_stat_rows)}
-\bottomrule
-\end{{tabular}}%
-}}
-\end{{tcolorbox}}
+\tblbotrule
+\end{{tabular*}}}}%
+\insttableclose
 
-\vspace{{0.75em}}
+\vspace{{0.9em}}
 \begin{{center}}
     \includegraphics[width=0.94\textwidth, height=0.49\textheight, keepaspectratio]{{correlation.pdf}}
 \end{{center}}
@@ -1482,7 +1757,7 @@ def build_full_factsheet_latex(
 \begin{{center}}
     \includegraphics[width=0.98\textwidth, height=0.395\textheight, keepaspectratio]{{worst_sp500_months.pdf}}
 
-    \vspace{{0.8em}}
+    \vspace{{0.85em}}
 
     \includegraphics[width=0.98\textwidth, height=0.395\textheight, keepaspectratio]{{yearly_returns_all_funds.pdf}}
 \end{{center}}
@@ -1496,11 +1771,11 @@ def build_full_factsheet_latex(
 \begin{{center}}
     \includegraphics[width=0.97\textwidth, height=0.255\textheight, keepaspectratio]{{4_strategies_growth.pdf}}
 
-    \vspace{{0.5em}}
+    \vspace{{0.55em}}
 
     \includegraphics[width=0.97\textwidth, height=0.265\textheight, keepaspectratio]{{monthly_sign_transitions.pdf}}
 
-    \vspace{{0.5em}}
+    \vspace{{0.55em}}
 
     \includegraphics[width=0.97\textwidth, height=0.255\textheight, keepaspectratio]{{scatter_6_month_reb_initial_alloc_vs_sp500.pdf}}
 \end{{center}}
@@ -1529,6 +1804,10 @@ def build_one_pager_factsheet_latex(
     mgt_fee_annual: float = 0.005,
     perf_fee: float = 0.20,
     show_positive_as_pct: bool = False,
+    show_breadth_sublabels: bool = True,
+    theme: str = "swiss_blue",
+    table_frame: str = "rounded",
+    use_xelatex: bool = True,
     meta: Optional[Dict[str, str]] = None,
 ) -> str:
     """Assemble the crisp 2-page Executive Factsheet (Page 1 Summary + Page 2 Legal Shield)."""
@@ -1540,6 +1819,9 @@ def build_one_pager_factsheet_latex(
         doc_title=f"{m['product_name']} — Executive Factsheet",
         generated_str=generated_str,
         as_of_str=as_of_str,
+        theme=theme,
+        use_xelatex=use_xelatex,
+        table_frame=table_frame,
     )
 
     page1_header = _latex_page_header(
@@ -1561,13 +1843,19 @@ def build_one_pager_factsheet_latex(
         pos_active_monthly=pos_active_monthly,
         pos_active_ytd=pos_active_ytd,
         show_pct=show_positive_as_pct,
+        show_breadth_sublabels=show_breadth_sublabels,
         apply_fees=apply_fees,
         mgt_fee_annual=mgt_fee_annual,
         perf_fee=perf_fee,
+        table_frame=table_frame,
     )
 
     s = strat_stats_fmt
     b = sp500_stats_fmt
+    rf0 = _tex_sym("rf0", use_xelatex)
+    beta_spx = _tex_sym("beta_spx", use_xelatex)
+    lt0 = _tex_sym("lt0", use_xelatex)
+    tstat = _tex_sym("tstat", use_xelatex)
 
     legal_page = _build_legal_appendix_page(
         meta=m,
@@ -1588,110 +1876,123 @@ def build_one_pager_factsheet_latex(
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 {page1_header}
 
-% --- 4 TARGET OBJECTIVE KPI CARDS (EQUAL HEIGHT & WIDTH) ---
+% --- SLEEK ROUNDED 4-COLUMN INSTITUTIONAL KPI STRIP ---
 \noindent
-\begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.238\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Diversification}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=3pt, right=3pt, top=4.5pt, bottom=4.5pt, colbacktitle=primary, halign title=center]
-    \centering
-    {{\normalsize \bfseries \textcolor{{primary}}{{\strut {n_strategies}–15 Sleeves}}}}\\[1.5pt]
-    {{\tiny \textcolor{{mutedtext}}{{\strut Uncorrelated Alpha Sources}}}}
-\end{{tcolorbox}}\hfill
-\begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.238\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Return Objective}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=3pt, right=3pt, top=4.5pt, bottom=4.5pt, colbacktitle=primary, halign title=center]
-    \centering
-    {{\normalsize \bfseries \textcolor{{primary}}{{\strut 20\% Net Target}}}}\\[1.5pt]
-    {{\tiny \textcolor{{mutedtext}}{{\strut Sim. CAGR: {escape_latex(s.get('CAGR', '--'))}}}}}
-\end{{tcolorbox}}\hfill
-\begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.238\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Volatility Target}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=3pt, right=3pt, top=4.5pt, bottom=4.5pt, colbacktitle=primary, halign title=center]
-    \centering
-    {{\normalsize \bfseries \textcolor{{primary}}{{\strut 5\% Ann. Target}}}}\\[1.5pt]
-    {{\tiny \textcolor{{mutedtext}}{{\strut Sim. Vol: {escape_latex(s.get('Std', '--'))}}}}}
-\end{{tcolorbox}}\hfill
-\begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.238\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Risk Governance}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=3pt, right=3pt, top=4.5pt, bottom=4.5pt, colbacktitle=primary, halign title=center]
-    \centering
-    {{\normalsize \bfseries \textcolor{{primary}}{{\strut 5\% Max DD Target}}}}\\[1.5pt]
-    {{\tiny \textcolor{{mutedtext}}{{\strut Sim. MDD: {escape_latex(s.get('MDD', '--'))}}}}}
+\begin{{tcolorbox}}[arc=3.8pt, colback=white, colframe=blueaccent, boxrule=0.65pt, left=2pt, right=2pt, top=5.5pt, bottom=5.5pt, before skip=0pt, after skip=0pt]
+{{\renewcommand{{\arraystretch}}{{1.0}}%
+\setlength{{\tabcolsep}}{{0pt}}%
+\begin{{tabularx}}{{\linewidth}}{{>{{\centering\arraybackslash}}X !{{\color{{hairline}}\vrule width 0.45pt}} >{{\centering\arraybackslash}}X !{{\color{{hairline}}\vrule width 0.45pt}} >{{\centering\arraybackslash}}X !{{\color{{hairline}}\vrule width 0.45pt}} >{{\centering\arraybackslash}}X}}
+{{\fontsize{{6.2}}{{7.5}}\selectfont\bfseries\textcolor{{blueaccent}}{{\trackedcaps{{Diversification}}}}}} &
+{{\fontsize{{6.2}}{{7.5}}\selectfont\bfseries\textcolor{{blueaccent}}{{\trackedcaps{{Return Objective}}}}}} &
+{{\fontsize{{6.2}}{{7.5}}\selectfont\bfseries\textcolor{{blueaccent}}{{\trackedcaps{{Volatility Target}}}}}} &
+{{\fontsize{{6.2}}{{7.5}}\selectfont\bfseries\textcolor{{blueaccent}}{{\trackedcaps{{Risk Governance}}}}}} \\[4pt]
+{{\fontsize{{11.5}}{{13.5}}\selectfont\heavyfont\textcolor{{inkblack}}{{{n_strategies}–15 Sleeves}}}} &
+{{\fontsize{{11.5}}{{13.5}}\selectfont\heavyfont\textcolor{{inkblack}}{{20\% Net Target}}}} &
+{{\fontsize{{11.5}}{{13.5}}\selectfont\heavyfont\textcolor{{inkblack}}{{5\% Ann. Target}}}} &
+{{\fontsize{{11.5}}{{13.5}}\selectfont\heavyfont\textcolor{{inkblack}}{{5\% Max DD Target}}}} \\[3pt]
+{{\fontsize{{6.4}}{{7.8}}\selectfont\textcolor{{footertext}}{{Uncorrelated Alpha Sources}}}} &
+{{\fontsize{{6.4}}{{7.8}}\selectfont\textcolor{{footertext}}{{Sim. CAGR: {escape_latex(s.get('CAGR', '--'))}}}}} &
+{{\fontsize{{6.4}}{{7.8}}\selectfont\textcolor{{footertext}}{{Sim. Vol: {escape_latex(s.get('Std', '--'))}}}}} &
+{{\fontsize{{6.4}}{{7.8}}\selectfont\textcolor{{footertext}}{{Sim. MDD: {escape_latex(s.get('MDD', '--'))}}}}} \\
+\end{{tabularx}}}}
 \end{{tcolorbox}}
 
 \vspace{{0.70em}}
 
-\begin{{tcolorbox}}[boxrule=0.5pt, leftrule=3.5pt, colframe=accent, colback=cardbg, arc=2pt, left=7pt, right=7pt, top=5.5pt, bottom=5.5pt]
-\footnotesize\textcolor{{primary}}{{
-\textbf{{Strategy Summary:}} Ath\'en\'ee Lazarus Alpha is a zero-beta Actively Managed Certificate allocating across niche, systematic, and high-turnover capacity-constrained hedge fund strategies. Combining strictly uncorrelated alpha engines aims to deliver resilient compounding and robust capital preservation across market regimes.
-}}
+\noindent
+\begin{{tcolorbox}}[arc=3pt, colback=white, colframe=blueaccent, boxrule=0.55pt, leftrule=2.6pt, left=7pt, right=7pt, top=4.5pt, bottom=4.5pt, before skip=0pt, after skip=0pt]
+{{\fontsize{{7.9}}{{10.2}}\selectfont\textcolor{{inkblack}}{{%
+\textbf{{Strategy Summary:}} Ath\'en\'ee Lazarus Alpha is a zero-beta Actively Managed Certificate allocating across niche, systematic, and high-turnover capacity-constrained hedge fund strategies. Combining strictly uncorrelated alpha engines aims to deliver resilient compounding and robust capital preservation across market regimes.%
+}}}}
 \end{{tcolorbox}}
 
-\vspace{{0.70em}}
+\vspace{{0.72em}}
 {monthly_box}
 
-\vspace{{0.75em}}
+\vspace{{0.78em}}
 
 % --- PERFORMANCE & MARKET ANALYSIS PANELS ---
 \noindent
-\begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Performance \& Risk (Simulated Net)\textsuperscript{{3}}}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=4.5pt, right=4.5pt, top=2.5pt, bottom=2.5pt, colbacktitle=primary]
-\renewcommand{{\arraystretch}}{{1.36}}
-\setlength{{\tabcolsep}}{{2.5pt}}
-\scriptsize
-\begin{{tabular*}}{{\textwidth}}{{@{{\extracolsep{{\fill}}}} l r r @{{}}}}
-\rowcolor{{primary!9!white}}[0pt][0pt] \textbf{{\textcolor{{primary}}{{Metric}}}} & \textbf{{\textcolor{{primary}}{{Lazarus}}}} & \textbf{{\textcolor{{mutedtext}}{{S\&P 500}}}} \\
-\textbf{{CAGR (Annualized)}} & \textbf{{{escape_latex(s.get('CAGR', '--'))}}} & \textcolor{{mutedtext}}{{{escape_latex(b.get('CAGR', '--'))}}} \\
-\rowcolor{{cardbg}}[0pt][0pt] \textbf{{Annualized Volatility}} & {escape_latex(s.get('Std', '--'))} & \textcolor{{mutedtext}}{{{escape_latex(b.get('Std', '--'))}}} \\
-\textbf{{Proxy Sharpe ($r_f=0\%$)}} & \textbf{{{escape_latex(s.get('Proxy Sharpe', '--'))}}} & \textcolor{{mutedtext}}{{{escape_latex(b.get('Proxy Sharpe', '--'))}}} \\
-\rowcolor{{cardbg}}[0pt][0pt] \textbf{{Sortino / Calmar Ratio}} & {escape_latex(s.get('Sortino', '--'))} / {escape_latex(s.get('Calmar', '--'))} & \textcolor{{mutedtext}}{{{escape_latex(b.get('Sortino', '--'))} / {escape_latex(b.get('Calmar', '--'))}}} \\
-\textbf{{Maximum Drawdown}} & \textbf{{{escape_latex(s.get('MDD', '--'))}}} & \textcolor{{mutedtext}}{{{escape_latex(b.get('MDD', '--'))}}} \\
-\rowcolor{{cardbg}}[0pt][0pt] \textbf{{Positive Months}} & {escape_latex(s.get('Pos Months', '--'))} & \textcolor{{mutedtext}}{{{escape_latex(b.get('Pos Months', '--'))}}} \\
-\end{{tabular*}}
-\end{{tcolorbox}}\hfill
-\begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Market Neutrality \& Equity Sensitivity\textsuperscript{{3}}}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=4.5pt, right=4.5pt, top=2.5pt, bottom=2.5pt, colbacktitle=primary]
-\renewcommand{{\arraystretch}}{{1.36}}
-\setlength{{\tabcolsep}}{{2.5pt}}
-\scriptsize
-\begin{{tabular*}}{{\textwidth}}{{@{{\extracolsep{{\fill}}}} l r @{{}}}}
-\rowcolor{{primary!9!white}}[0pt][0pt] \textbf{{\textcolor{{primary}}{{Indicator (vs. S\&P 500)}}}} & \textbf{{\textcolor{{primary}}{{Estimate}}}} \\
-\textbf{{Annualized Alpha ($t$-stat)}} & \textbf{{{escape_latex(s.get('Alpha (t-stat)', '--'))}}} \\
-\rowcolor{{cardbg}}[0pt][0pt] \textbf{{Market Beta ($\beta_{{\text{{SPX}}}}$)}} & \textbf{{{escape_latex(s.get('Beta', '--'))}}} \\
-\textbf{{Correlation to S\&P 500}} & {escape_latex(s.get('Corr SP500', '--'))} \\
-\rowcolor{{cardbg}}[0pt][0pt] \textbf{{Upside / Downside Capture}} & {escape_latex(s.get('Up Capture', '--'))} / {escape_latex(s.get('Down Capture', '--'))} \\
-\textbf{{Crisis Hit Rate (SPX $<0$)}} & \textbf{{{escape_latex(s.get('Crisis Hit Rate', '--'))}}} \\
-\rowcolor{{cardbg}}[0pt][0pt] \textbf{{Track Record Length}} & {escape_latex(str(s.get('N Months', '--')))} Months \\
-\end{{tabular*}}
-\end{{tcolorbox}}
+\begin{{minipage}}[t]{{0.488\textwidth}}
+\insttableopen{{Performance \& Risk (Simulated Net)\textsuperscript{{3}}}}
+{{\renewcommand{{\arraystretch}}{{1.36}}%
+\setlength{{\tabcolsep}}{{4pt}}%
+\fontsize{{7.4}}{{8.8}}\selectfont
+\begin{{tabular*}}{{\linewidth}}{{@{{\hspace{{4.5pt}}}}l@{{\extracolsep{{\fill}}}}rr@{{\hspace{{4.5pt}}}}}}
+\tbltopstrut\textbf{{Metric}} & \textbf{{Lazarus}} & \textbf{{S\&P 500}} \\
+\tblheadrule
+CAGR (Annualized) & \textbf{{{escape_latex(s.get('CAGR', '--'))}}} & {escape_latex(b.get('CAGR', '--'))} \\ \tblrowrule
+Annualized Volatility & \textbf{{{escape_latex(s.get('Std', '--'))}}} & {escape_latex(b.get('Std', '--'))} \\ \tblrowrule
+Proxy Sharpe ({rf0}) & \textbf{{{escape_latex(s.get('Proxy Sharpe', '--'))}}} & {escape_latex(b.get('Proxy Sharpe', '--'))} \\ \tblrowrule
+Sortino / Calmar Ratio & \textbf{{{escape_latex(s.get('Sortino', '--'))} / {escape_latex(s.get('Calmar', '--'))}}} & {escape_latex(b.get('Sortino', '--'))} / {escape_latex(b.get('Calmar', '--'))} \\ \tblrowrule
+Maximum Drawdown & \textbf{{{escape_latex(s.get('MDD', '--'))}}} & {escape_latex(b.get('MDD', '--'))} \\ \tblrowrule
+Positive Months & \textbf{{{escape_latex(s.get('Pos Months', '--'))}}} & {escape_latex(b.get('Pos Months', '--'))} \\
+\tblbotrule
+\end{{tabular*}}}}%
+\insttableclose
+\end{{minipage}}\hfill
+\begin{{minipage}}[t]{{0.488\textwidth}}
+\insttableopen{{Market Neutrality \& Equity Sensitivity\textsuperscript{{3}}}}
+{{\renewcommand{{\arraystretch}}{{1.36}}%
+\setlength{{\tabcolsep}}{{4pt}}%
+\fontsize{{7.4}}{{8.8}}\selectfont
+\begin{{tabular*}}{{\linewidth}}{{@{{\hspace{{4.5pt}}}}l@{{\extracolsep{{\fill}}}}r@{{\hspace{{4.5pt}}}}}}
+\tbltopstrut\textbf{{Indicator (vs. S\&P 500)}} & \textbf{{Estimate}} \\
+\tblheadrule
+Annualized Alpha ({tstat}) & \textbf{{{escape_latex(s.get('Alpha (t-stat)', '--'))}}} \\ \tblrowrule
+Market Beta ({beta_spx}) & \textbf{{{escape_latex(s.get('Beta', '--'))}}} \\ \tblrowrule
+Correlation to S\&P 500 & \textbf{{{escape_latex(s.get('Corr SP500', '--'))}}} \\ \tblrowrule
+Upside / Downside Capture & \textbf{{{escape_latex(s.get('Up Capture', '--'))} / {escape_latex(s.get('Down Capture', '--'))}}} \\ \tblrowrule
+Crisis Hit Rate (SPX {lt0}) & \textbf{{{escape_latex(s.get('Crisis Hit Rate', '--'))}}} \\ \tblrowrule
+Track Record Length & {escape_latex(str(s.get('N Months', '--')))} Months \\
+\tblbotrule
+\end{{tabular*}}}}%
+\insttableclose
+\end{{minipage}}
 
-\vspace{{0.75em}}
+\vspace{{0.82em}}
 
-% --- PRODUCT KEY TERMS & PARTIES PANELS (NO HYPHENATED LABELS!) ---
+% --- PRODUCT KEY TERMS & PARTIES PANELS ---
 \noindent
-\begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Key Product Terms (Indicative)}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=4.5pt, right=4.5pt, top=2.5pt, bottom=2.5pt, colbacktitle=primary]
-\renewcommand{{\arraystretch}}{{1.36}}
-\setlength{{\tabcolsep}}{{2.5pt}}
-\scriptsize
-\begin{{tabularx}}{{\textwidth}}{{l >{{\raggedleft\arraybackslash}}X}}
-\rowcolor{{cardbg}} \textbf{{Structure}} & AMC (SSPA Code 1300) \\
-\textbf{{ISIN / Valoren}} & \textbf{{{escape_latex(m['isin'])}}} / {escape_latex(m['valoren'])} \\
-\rowcolor{{cardbg}} \textbf{{Currency / Issue Date}} & {escape_latex(m['currency'])} / {escape_latex(m['issue_date'])} \\
-\textbf{{Min. Trade Size}} & 100 Certs (USD 100 Issue Price) \\
-\rowcolor{{cardbg}} \textbf{{Management Fee}} & {escape_latex(m['management_fee'])} \\
-\textbf{{Running Fee}} & {escape_latex(m['running_fee'])} \\
-\rowcolor{{cardbg}} \textbf{{Performance Fee}} & {escape_latex(m['performance_fee'])} \\
-\textbf{{Lock-Up / Liquidity}} & 6m Lock-Up; Qtrly (60d, 25 bps/side) \\
-\end{{tabularx}}
-\end{{tcolorbox}}\hfill
-\begin{{tcolorbox}}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{{\footnotesize\strut Parties \& Contact Information}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=4.5pt, right=4.5pt, top=2.5pt, bottom=2.5pt, colbacktitle=primary]
-\renewcommand{{\arraystretch}}{{1.36}}
-\setlength{{\tabcolsep}}{{2.5pt}}
-\scriptsize
-\begin{{tabularx}}{{\textwidth}}{{l >{{\raggedleft\arraybackslash}}X}}
-\rowcolor{{cardbg}} \textbf{{Investment Manager}} & \textbf{{{escape_latex(m['investment_manager'])}}} \\
-\textbf{{Regulation / UID}} & FINMA Reg. {escape_latex(m['im_finma_reg'])} ({escape_latex(m['im_so'])}) $\vert$ {escape_latex(m['im_uid'])} \\
-\rowcolor{{cardbg}} \textbf{{Issuer / Calc. Agent}} & AIS PCC Limited (Reg. 68802) \\
-\textbf{{Custodian \& Broker}} & Swissquote Bank Ltd (CH) \\
-\rowcolor{{cardbg}} \textbf{{Paying Agent}} & European Depositary Bank SA \\
-\textbf{{Administrator}} & Albecq Trust Company Ltd \\
-\rowcolor{{cardbg}} \textbf{{Portfolio Manager}} & {escape_latex(m['portfolio_manager'])} \\
-\textbf{{E-mail}} & \href{{mailto:{m['contact_email']}}}{{{escape_latex(m['contact_email'])}}} \\
-\end{{tabularx}}
-\end{{tcolorbox}}
+\begin{{minipage}}[t]{{0.488\textwidth}}
+\insttableopen{{Key Product Terms (Indicative)}}
+{{\renewcommand{{\arraystretch}}{{1.36}}%
+\setlength{{\tabcolsep}}{{3pt}}%
+\fontsize{{7.2}}{{8.6}}\selectfont
+\begin{{tabularx}}{{\linewidth}}{{@{{\hspace{{4.5pt}}}}l >{{\raggedleft\arraybackslash}}X@{{\hspace{{4.5pt}}}}}}
+\tbltopstrut Structure & AMC (SSPA Code 1300) \\ \tblrowrule
+ISIN / Valoren & \textbf{{{escape_latex(m['isin'])}}} / {escape_latex(m['valoren'])} \\ \tblrowrule
+Currency / Issue Date & {escape_latex(m['currency'])} / {escape_latex(m['issue_date'])} \\ \tblrowrule
+Min. Trade Size & 100 Certs (USD 100 Issue Price) \\ \tblrowrule
+Management Fee & {escape_latex(m['management_fee'])} \\ \tblrowrule
+Running Fee & {escape_latex(m['running_fee'])} \\ \tblrowrule
+Performance Fee & {escape_latex(m['performance_fee'])} \\ \tblrowrule
+Lock-Up / Liquidity & 6m Lock-Up; Qtrly (60d, 25 bps/side) \\
+\tblbotrule
+\end{{tabularx}}}}%
+\insttableclose
+\end{{minipage}}\hfill
+\begin{{minipage}}[t]{{0.488\textwidth}}
+\insttableopen{{Parties \& Contact Information}}
+{{\renewcommand{{\arraystretch}}{{1.36}}%
+\setlength{{\tabcolsep}}{{3pt}}%
+\fontsize{{7.2}}{{8.6}}\selectfont
+\begin{{tabularx}}{{\linewidth}}{{@{{\hspace{{4.5pt}}}}l >{{\raggedleft\arraybackslash}}X@{{\hspace{{4.5pt}}}}}}
+\tbltopstrut Investment Manager & \textbf{{{escape_latex(m['investment_manager'])}}} \\ \tblrowrule
+Regulation / UID & FINMA Reg. {escape_latex(m['im_finma_reg'])} ({escape_latex(m['im_so'])}) $\vert$ {escape_latex(m['im_uid'])} \\ \tblrowrule
+Issuer / Calc. Agent & AIS PCC Limited (Reg. 68802) \\ \tblrowrule
+Custodian \& Broker & Swissquote Bank Ltd (CH) \\ \tblrowrule
+Paying Agent & European Depositary Bank SA \\ \tblrowrule
+Administrator & Albecq Trust Company Ltd \\ \tblrowrule
+Portfolio Manager & {escape_latex(m['portfolio_manager'])} \\ \tblrowrule
+E-mail & \href{{mailto:{m['contact_email']}}}{{{escape_latex(m['contact_email'])}}} \\
+\tblbotrule
+\end{{tabularx}}}}%
+\insttableclose
+\end{{minipage}}
 
-\vspace{{0.45em}}
-\noindent{{\fontsize{{6.6}}{{8.0}}\selectfont\textcolor{{mutedtext}}{{\textit{{Note: Indicative summary qualified in its entirety by the Base Prospectus dated {escape_latex(m['base_prospectus_date'])} and Final Terms dated {escape_latex(m['final_terms_date'])}, available free of charge from \href{{mailto:{m['issuer_email']}}}{{{escape_latex(m['issuer_email'])}}} or Ath\'en\'ee Investment SA (\href{{https://{m['im_website']}}}{{{escape_latex(m['im_website'])}}}).}}}}}}
+\vspace{{0.55em}}
+\noindent{{\fontsize{{6.6}}{{8.0}}\selectfont\textcolor{{footertext}}{{\textit{{Note: Indicative summary qualified in its entirety by the Base Prospectus dated {escape_latex(m['base_prospectus_date'])} and Final Terms dated {escape_latex(m['final_terms_date'])}, available free of charge from \mbox{{\href{{mailto:{m['issuer_email']}}}{{{escape_latex(m['issuer_email'])}}}}} or Ath\'en\'ee Investment SA (\mbox{{\href{{https://{m['im_website']}}}{{{escape_latex(m['im_website'])}}}}}).}}}}}}
 
 {legal_page}
 
@@ -1702,22 +2003,26 @@ def build_one_pager_factsheet_latex(
 # ---------------------------------------------------------------------------
 # Compilation, Local History Archiving & Timestamped Google Drive Sync
 # ---------------------------------------------------------------------------
-def compile_latex_pdf(tex_path: Path, clean_aux: bool = True) -> Path:
-    """Compile a .tex file twice (so LastPage resolves) with pdflatex."""
-    pdflatex_bin = find_pdflatex()
-    if pdflatex_bin is None:
-        raise RuntimeError("`pdflatex` executable was not found on PATH or standard TeX locations.")
+def compile_latex_pdf(
+    tex_path: Path,
+    clean_aux: bool = True,
+    engine_bin: Optional[str] = None,
+    prefer_xelatex: bool = True,
+) -> Path:
+    """Compile a .tex file twice (so LastPage resolves) with XeLaTeX (or pdflatex fallback)."""
+    if engine_bin is None:
+        _, engine_bin = find_latex_engine(prefer_xelatex=prefer_xelatex)
 
     tex_path = tex_path.resolve()
     cwd = tex_path.parent
-    cmd = [pdflatex_bin, "-interaction=nonstopmode", "-halt-on-error", tex_path.name]
+    cmd = [engine_bin, "-interaction=nonstopmode", "-halt-on-error", tex_path.name]
 
     for pass_num in (1, 2):
         res = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True)
         if res.returncode != 0:
             tail = "\n".join(res.stdout.splitlines()[-45:])
             raise RuntimeError(
-                f"pdflatex failed on pass {pass_num} for {tex_path.name}:\n{tail}"
+                f"{Path(engine_bin).name} failed on pass {pass_num} for {tex_path.name}:\n{tail}"
             )
 
     pdf_path = cwd / f"{tex_path.stem}.pdf"
@@ -1957,6 +2262,10 @@ def generate_all_factsheets(
     management_fee_annual: float = 0.005,
     performance_fee: float = 0.20,
     show_positive_funds_as_pct: bool = False,
+    show_breadth_sublabels: bool = True,
+    theme: str = "swiss_blue",
+    table_frame: str = "rounded",
+    prefer_xelatex: bool = True,
     report_dir: Path | str = DEFAULT_REPORT_DIR,
     admin_report_dir: Path | str = DEFAULT_ADMIN_REPORT_DIR,
     history_dir: Path | str = DEFAULT_HISTORY_DIR,
@@ -1971,7 +2280,17 @@ def generate_all_factsheets(
     Generate both institutional LaTeX PDF factsheets (Full Factsheet + Executive One-Pager),
     export CSV datasets, archive timestamped copies locally into `report/factsheet_history/`,
     and sync timestamped copies to Google Drive.
+
+    Presentation options:
+      - theme: 'swiss_blue' (default), 'geneva_serif', or 'black_editorial'
+      - table_frame: 'rounded' (default, crisp rounded borders), 'open' (borderless sides), or 'boxed' (sharp 0pt border)
+      - show_breadth_sublabels: True (crisp black n/N under monthly returns) or False (pure returns)
+      - prefer_xelatex: True (Helvetica Neue / Baskerville via XeLaTeX; falls back to pdflatex)
     """
+    _resolve_theme(theme)
+    engine_name, engine_bin = find_latex_engine(prefer_xelatex=prefer_xelatex)
+    use_xelatex = engine_name == "xelatex"
+
     now = datetime.now()
     ts = run_timestamp or now.strftime("%Y%m%d_%H%M%S")
     generated_str = now.strftime("%d %b %Y %H:%M")
@@ -2062,11 +2381,15 @@ def generate_all_factsheets(
         mgt_fee_annual=management_fee_annual,
         perf_fee=performance_fee,
         show_positive_as_pct=show_positive_funds_as_pct,
+        show_breadth_sublabels=show_breadth_sublabels,
+        theme=theme,
+        table_frame=table_frame,
+        use_xelatex=use_xelatex,
         meta=product_metadata,
     )
     full_tex_path = report_path / "factsheet.tex"
     full_tex_path.write_text(full_tex_str, encoding="utf-8")
-    full_pdf_path = compile_latex_pdf(full_tex_path, clean_aux=True)
+    full_pdf_path = compile_latex_pdf(full_tex_path, clean_aux=True, engine_bin=engine_bin)
 
     # 5. Build & compile Executive Factsheet One-Pager (2 pages with Legal Shield)
     one_pager_tex_str = build_one_pager_factsheet_latex(
@@ -2084,11 +2407,15 @@ def generate_all_factsheets(
         mgt_fee_annual=management_fee_annual,
         perf_fee=performance_fee,
         show_positive_as_pct=show_positive_funds_as_pct,
+        show_breadth_sublabels=show_breadth_sublabels,
+        theme=theme,
+        table_frame=table_frame,
+        use_xelatex=use_xelatex,
         meta=product_metadata,
     )
     one_pager_tex_path = admin_path / "factsheet_one_pager.tex"
     one_pager_tex_path.write_text(one_pager_tex_str, encoding="utf-8")
-    one_pager_pdf_path = compile_latex_pdf(one_pager_tex_path, clean_aux=True)
+    one_pager_pdf_path = compile_latex_pdf(one_pager_tex_path, clean_aux=True, engine_bin=engine_bin)
 
     # 6. Symmetrical Structured Archiving (Local History + Google Drive)
     local_repo = _write_structured_repository(
@@ -2178,6 +2505,10 @@ def run_standalone(
     apply_fees: bool = True,
     management_fee_annual: float = 0.005,
     performance_fee: float = 0.20,
+    theme: str = "swiss_blue",
+    table_frame: str = "open",
+    show_breadth_sublabels: bool = True,
+    prefer_xelatex: bool = True,
     copy_to_drive: bool = True,
 ) -> Dict[str, Any]:
     """Run the full target portfolio estimation and factsheet build standalone without Jupyter."""
@@ -2223,7 +2554,6 @@ def run_standalone(
         "counterpoint": 0.25,
         "eltican": 0.10,
         "hypernova": 0.25,
-        "zavara": 0.25,
         "falcon_multistrat": 0.60,
     }
 
@@ -2306,6 +2636,10 @@ def run_standalone(
         apply_fees=apply_fees,
         management_fee_annual=management_fee_annual,
         performance_fee=performance_fee,
+        show_breadth_sublabels=show_breadth_sublabels,
+        theme=theme,
+        table_frame=table_frame,
+        prefer_xelatex=prefer_xelatex,
         copy_to_drive=copy_to_drive,
     )
 

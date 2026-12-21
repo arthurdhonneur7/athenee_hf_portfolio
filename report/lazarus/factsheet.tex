@@ -1,7 +1,28 @@
 \documentclass[10pt,a4paper]{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[left=0.40in, right=0.40in, top=0.34in, bottom=0.72in, footskip=34pt]{geometry}
+\usepackage[left=0.42in, right=0.42in, top=0.36in, bottom=0.72in, footskip=32pt]{geometry}
+\usepackage{fontspec}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\setmainfont{Helvetica Neue}[
+  UprightFont={*},
+  BoldFont={* Medium},
+  ItalicFont={* Italic},
+  BoldItalicFont={* Medium Italic}
+]
+\setsansfont{Helvetica Neue}[
+  UprightFont={*},
+  BoldFont={* Medium},
+  ItalicFont={* Italic},
+  BoldItalicFont={* Medium Italic}
+]
+\newfontfamily\heavyfont{Helvetica Neue}[
+  UprightFont={* Bold},
+  BoldFont={* Bold}
+]
+\newfontfamily\titlefont{Helvetica Neue}[
+  UprightFont={* Bold},
+  BoldFont={* Bold}
+]
+\newcommand{\trackedcaps}[1]{{\addfontfeature{LetterSpace=7.5}\MakeUppercase{#1}}}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{xcolor}
@@ -10,64 +31,75 @@
 \usepackage{array}
 \usepackage{tcolorbox}
 \usepackage{titlesec}
-\usepackage{microtype}
-\usepackage{helvet}
 \usepackage{amsmath,amssymb}
 \usepackage{enumitem}
 \usepackage{fancyhdr}
 \usepackage{lastpage}
 \usepackage{hyperref}
 
-\renewcommand{\familydefault}{\sfdefault}
 \tcbuselibrary{skins,breakable}
 
-% Athénée Investment Institutional Color Palette
-\definecolor{primary}{RGB}{15, 23, 42}       % Deep Institutional Navy
-\definecolor{accent}{RGB}{26, 54, 93}        % Royal Slate Navy
-\definecolor{goldaccent}{RGB}{176, 138, 87}  % Athénée Warm Bronze/Gold
-\definecolor{cardbg}{RGB}{248, 250, 252}     % Crisp Light Slate
-\definecolor{cardborder}{RGB}{218, 226, 236} % Subtle Border
-\definecolor{posgreen}{RGB}{22, 163, 74}     % Institutional Green
-\definecolor{negred}{RGB}{220, 38, 38}       % Institutional Red
-\definecolor{mutedtext}{RGB}{100, 116, 139}  % Secondary Slate Text
+% Athénée Institutional Palette — Darker Blue, Crisp Black & White (Zero Gold)
+\definecolor{inkblack}{RGB}{18, 22, 28}
+\definecolor{headerbar}{RGB}{14, 37, 71}
+\definecolor{blueaccent}{RGB}{14, 37, 71}
+\definecolor{hairline}{RGB}{214, 220, 228}
+\definecolor{softtint}{RGB}{244, 247, 251}
+\definecolor{footertext}{RGB}{75, 85, 99}
+\definecolor{posgreen}{RGB}{22, 163, 74}
+\definecolor{negred}{RGB}{220, 38, 38}
+
+\color{inkblack}
 
 \hypersetup{
     colorlinks=true,
-    linkcolor=accent,
-    urlcolor=accent,
+    linkcolor=blueaccent,
+    urlcolor=blueaccent,
     pdftitle={Athénée Lazarus Alpha — Factsheet},
     pdfauthor={Ath\'en\'ee Investment SA}
 }
 
-\titleformat{\section}
-  {\normalfont\large\bfseries\color{primary}}
-  {}{0em}
-  {\color{goldaccent}\vrule width 3.2pt\hspace{6pt}\color{primary}}
-\titlespacing*{\section}{0pt}{6pt}{5pt}
+% Unified Architectural Table Grammar (pixel-aligned headers, fine rules, selectable frame)
+\newcommand{\insttablebar}[1]{%
+  {\setlength{\fboxsep}{0pt}\noindent\colorbox{headerbar}{%
+    \parbox{\linewidth}{\vspace{3.0pt}\hspace{4.5pt}{\color{white}\fontsize{7.7}{9.2}\selectfont\bfseries\strut #1}\vspace{2.6pt}}%
+  }}\par\nointerlineskip%
+}
+\newcommand{\insttablebarcenter}[1]{%
+  {\setlength{\fboxsep}{0pt}\noindent\colorbox{headerbar}{%
+    \parbox{\linewidth}{\vspace{3.2pt}\centering{\color{white}\fontsize{8.2}{9.8}\selectfont\bfseries\strut #1}\vspace{2.8pt}}%
+  }}\par\nointerlineskip%
+}
+\newcommand{\insttableopen}[1]{\begin{tcolorbox}[colback=white, colframe=headerbar, colbacktitle=headerbar, title={\color{white}\fontsize{7.7}{9.2}\selectfont\bfseries\strut #1}, arc=3.8pt, boxrule=0.65pt, toptitle=3.0pt, bottomtitle=2.6pt, lefttitle=5.5pt, righttitle=5.5pt, left=2.5pt, right=2.5pt, top=1.0pt, bottom=2.5pt, before skip=0pt, after skip=0pt]}
+\newcommand{\insttableopencenter}[1]{\begin{tcolorbox}[colback=white, colframe=headerbar, colbacktitle=headerbar, title={\color{white}\fontsize{8.2}{9.8}\selectfont\bfseries\strut #1}, halign title=center, arc=3.8pt, boxrule=0.65pt, toptitle=3.2pt, bottomtitle=2.8pt, left=3pt, right=3pt, top=1.5pt, bottom=2.5pt, before skip=0pt, after skip=0pt]}
+\newcommand{\insttableclose}{\end{tcolorbox}}
+\newcommand{\tblheadrule}{\arrayrulecolor{inkblack}\specialrule{0.60pt}{0pt}{0pt}\arrayrulecolor{hairline}}
+\newcommand{\tblrowrule}{\arrayrulecolor{hairline}\specialrule{0.30pt}{0pt}{0pt}}
+\newcommand{\tblbotrule}{}
+\newcommand{\tbltopstrut}{\rule{0pt}{2.55ex}}
 
-% Institutional Running Footer (Boothbay / Daoyi style, never clips)
+% Institutional Running Footer (Crisp hairline, restrained typography)
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
-\renewcommand{\footrulewidth}{0.4pt}
-\renewcommand{\footrule}{\hbox to\headwidth{\color{cardborder}\leaders\hrule height \footrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0.45pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\leaders\hrule height \footrulewidth\hfill}}
 \fancyfoot[L]{%
-    \begin{minipage}[b]{0.81\textwidth}
-    \fontsize{6.3}{7.5}\selectfont\textcolor{mutedtext}{%
+    \begin{minipage}[b]{0.82\textwidth}
+    \fontsize{6.2}{7.5}\selectfont\textcolor{footertext}{%
         \textbf{Marketing Material — Qualified \& Institutional Investors Only.} Prior or simulated performance is not indicative of future results. Any investment is subject to the risk of loss of principal. See \textit{Important Disclosures \& Legal Notice} on the final page.\\
-        \textbf{Ath\'en\'ee Investment SA} $\vert$ Quai des Bergues 23, CH-1201 Geneva $\vert$ UID: CHE-287.340.752 $\vert$ FINMA Reg. No. 1237 (SO-FIT) $\vert$ As of Oct 2026
+        \textbf{Ath\'en\'ee Investment SA} $\vert$ Quai des Bergues 23, CH-1201 Geneva $\vert$ UID: CHE-287.340.752 $\vert$ FINMA Reg. No. 1237 (SO-FIT) $\vert$ As of Nov 2026
     }
     \end{minipage}%
 }
 \fancyfoot[R]{%
-    \begin{minipage}[b]{0.17\textwidth}
+    \begin{minipage}[b]{0.16\textwidth}
     \raggedleft
-    \fontsize{6.3}{7.5}\selectfont\textcolor{primary}{\textbf{Page \thepage\ of \pageref{LastPage}}}\\
-    \fontsize{5.9}{7.1}\selectfont\textcolor{mutedtext}{Run: 19 Dec 2026 10:58}
+    \fontsize{6.3}{7.5}\selectfont\textcolor{inkblack}{\textbf{Page \thepage\ of \pageref{LastPage}}}\\
+    \fontsize{5.8}{7.0}\selectfont\textcolor{footertext}{Run: 21 Dec 2026 16:07}
     \end{minipage}%
 }
 
-% Prevent ugly hyphenation across narrow cells
 \hyphenpenalty=8000
 \exhyphenpenalty=8000
 \setlength{\parindent}{0pt}
@@ -78,82 +110,92 @@
 %% PAGE 1: EXECUTIVE OVERVIEW, MONTHLY RETURNS, STATS & PERFORMANCE CHARTS
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \noindent
-\begin{minipage}[c]{0.68\textwidth}
-    {\fontsize{18}{21}\selectfont \bfseries \textcolor{primary}{Athénée Lazarus Alpha}}\\[2pt]
-    {\footnotesize \bfseries \textcolor{accent}{Actively Managed Certificate (AMC) — Multi-Strategy Uncorrelated Alpha}}\\[2pt]
-    {\scriptsize \textcolor{mutedtext}{\textbf{ISIN:} CH1591479816 \quad $\vert$ \quad \textbf{Valoren:} 159147981 \quad $\vert$ \quad \textbf{Window:} Jan 2022 – Oct 2026 \quad $\vert$ \quad \textbf{As of:} Oct 2026}}
+\begin{minipage}[c]{0.69\textwidth}
+    {\fontsize{18.5}{21.5}\selectfont \titlefont \textcolor{inkblack}{Athénée Lazarus Alpha}}\\[2.2pt]
+    {\fontsize{8.3}{10}\selectfont \bfseries \textcolor{blueaccent}{Actively Managed Certificate (AMC) — Multi-Strategy Uncorrelated Alpha}}\\[2.2pt]
+    {\fontsize{7.0}{8.5}\selectfont \textcolor{inkblack}{\textbf{ISIN:} CH1591479816 \quad $\vert$ \quad \textbf{Valoren:} 159147981 \quad $\vert$ \quad \textbf{Window:} Jan 2022 – Nov 2026 \quad $\vert$ \quad \textbf{As of:} Nov 2026}}
 \end{minipage}%
 \hfill
-\begin{minipage}[c]{0.30\textwidth}
+\begin{minipage}[c]{0.29\textwidth}
     \raggedleft
-    \includegraphics[height=1.08cm, keepaspectratio]{athenee_logo.png}\\[1.5pt]
-    {\tiny \bfseries \textcolor{goldaccent}{FACTSHEET}}
+    \includegraphics[height=1.04cm, keepaspectratio]{athenee_logo.png}\\[2pt]
+    {\fontsize{5.8}{7.0}\selectfont \bfseries \textcolor{blueaccent}{\trackedcaps{FACTSHEET}}}
 \end{minipage}
 
-\vspace{0.22em}
-\noindent{\color{goldaccent}\rule{\textwidth}{1.3pt}}
-\vspace{0.45em}
+\vspace{0.24em}
+\noindent{\color{blueaccent}\rule{\textwidth}{1.35pt}}\\[-7.2pt]
+\noindent{\color{inkblack}\rule{\textwidth}{0.35pt}}
+\vspace{0.42em}
 
 
-\begin{tcolorbox}[boxrule=0.5pt, leftrule=3.5pt, colframe=accent, colback=cardbg, arc=2pt, left=7pt, right=7pt, top=5pt, bottom=5pt]
-\textbf{\small \textcolor{primary}{Investment Objective \& Strategy Overview}}\\[2.5pt]
-\footnotesize\textcolor{primary}{
-\textbf{Ath\'en\'ee Lazarus Alpha} is an Actively Managed Certificate (AMC) managed by Ath\'en\'ee Investment SA designed to deliver consistent, uncorrelated absolute returns across equity market cycles. The portfolio allocates to a curated basket of niche, systematic, and high-turnover capacity-constrained hedge fund strategies capturing pure idiosyncratic alpha. By combining orthogonal return streams with disciplined risk governance, the Product targets a zero-beta profile balancing strong risk-adjusted compounding with rigorous drawdown mitigation.
-}
-\end{tcolorbox}
-
-\vspace{0.48em}
-\begin{tcolorbox}[colback=white, colframe=primary, title=\textbf{\small\strut Simulated Historical Net Monthly Returns ($\%$)\textsuperscript{1}}, fonttitle=\sffamily\bfseries\small, arc=4pt, boxrule=0.85pt, toptitle=3.5pt, bottomtitle=3.5pt, left=3pt, right=3pt, top=1.5pt, bottom=2pt, colbacktitle=primary, halign title=center]
-\renewcommand{\arraystretch}{1.12}
-\setlength{\tabcolsep}{2pt}
-\footnotesize
-\begin{tabularx}{\textwidth}{l *{12}{>{\centering\arraybackslash}X} >{\centering\arraybackslash}p{1.20cm}}
-\rowcolor{primary!8!white}
-\textbf{Year} & \textbf{Jan} & \textbf{Feb} & \textbf{Mar} & \textbf{Apr} & \textbf{May} & \textbf{Jun} & \textbf{Jul} & \textbf{Aug} & \textbf{Sep} & \textbf{Oct} & \textbf{Nov} & \textbf{Dec} & \textbf{YTD} \\
-\textbf{2022} & \cellcolor{posgreen!15!white}\begin{tabular}{@{}c@{}}2.1\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{5/5}}\end{tabular} & \cellcolor{posgreen!10!white}\begin{tabular}{@{}c@{}}1.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!23!white}\begin{tabular}{@{}c@{}}3.1\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!18!white}\begin{tabular}{@{}c@{}}2.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{5/5}}\end{tabular} & \cellcolor{posgreen!11!white}\begin{tabular}{@{}c@{}}1.6\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{3/5}}\end{tabular} & \cellcolor{posgreen!10!white}\begin{tabular}{@{}c@{}}1.4\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{3/5}}\end{tabular} & \cellcolor{posgreen!11!white}\begin{tabular}{@{}c@{}}1.6\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{2/5}}\end{tabular} & \cellcolor{posgreen!17!white}\begin{tabular}{@{}c@{}}2.3\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!13!white}\begin{tabular}{@{}c@{}}1.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{5/5}}\end{tabular} & \cellcolor{posgreen!14!white}\begin{tabular}{@{}c@{}}1.9\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{5/5}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{3/5}}\end{tabular} & \cellcolor{posgreen!22!white}\begin{tabular}{@{}c@{}}2.9\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!26!white}\begin{tabular}{@{}c@{}}\textbf{26.2\%}\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{5/5}}\end{tabular} \\
-\textbf{2023} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.9\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{negred!7!white}\begin{tabular}{@{}c@{}}-1.1\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{2/5}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{negred!13!white}\begin{tabular}{@{}c@{}}-1.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{2/5}}\end{tabular} & \cellcolor{posgreen!24!white}\begin{tabular}{@{}c@{}}3.2\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!17!white}\begin{tabular}{@{}c@{}}2.4\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!10!white}\begin{tabular}{@{}c@{}}1.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.9\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!19!white}\begin{tabular}{@{}c@{}}2.7\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{3/5}}\end{tabular} & \cellcolor{posgreen!11!white}\begin{tabular}{@{}c@{}}1.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{negred!6!white}\begin{tabular}{@{}c@{}}-0.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{3/5}}\end{tabular} & \cellcolor{posgreen!13!white}\begin{tabular}{@{}c@{}}1.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} & \cellcolor{posgreen!26!white}\begin{tabular}{@{}c@{}}\textbf{12.1\%}\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/5}}\end{tabular} \\
-\textbf{2024} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.2\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{3/5}}\end{tabular} & \cellcolor{negred!6!white}\begin{tabular}{@{}c@{}}-0.3\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{3/6}}\end{tabular} & \cellcolor{posgreen!18!white}\begin{tabular}{@{}c@{}}2.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{6/6}}\end{tabular} & \cellcolor{posgreen!13!white}\begin{tabular}{@{}c@{}}1.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/8}}\end{tabular} & \cellcolor{posgreen!9!white}\begin{tabular}{@{}c@{}}1.3\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!9!white}\begin{tabular}{@{}c@{}}1.3\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{6/8}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.6\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!14!white}\begin{tabular}{@{}c@{}}1.9\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!15!white}\begin{tabular}{@{}c@{}}2.0\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!7!white}\begin{tabular}{@{}c@{}}1.0\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!13!white}\begin{tabular}{@{}c@{}}1.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!16!white}\begin{tabular}{@{}c@{}}2.2\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!26!white}\begin{tabular}{@{}c@{}}\textbf{17.6\%}\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/8}}\end{tabular} \\
-\textbf{2025} & \cellcolor{posgreen!16!white}\begin{tabular}{@{}c@{}}2.2\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/8}}\end{tabular} & \cellcolor{posgreen!14!white}\begin{tabular}{@{}c@{}}1.9\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!16!white}\begin{tabular}{@{}c@{}}2.1\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/8}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{5/8}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.9\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.6\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{6/8}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.9\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{6/8}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}1.2\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!13!white}\begin{tabular}{@{}c@{}}1.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{6/8}}\end{tabular} & \cellcolor{posgreen!18!white}\begin{tabular}{@{}c@{}}2.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/8}}\end{tabular} & \cellcolor{posgreen!16!white}\begin{tabular}{@{}c@{}}2.2\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/8}}\end{tabular} & \cellcolor{posgreen!10!white}\begin{tabular}{@{}c@{}}1.4\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!26!white}\begin{tabular}{@{}c@{}}\textbf{19.6\%}\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} \\
-\textbf{2026} & \cellcolor{posgreen!19!white}\begin{tabular}{@{}c@{}}2.6\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/8}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{6/8}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}1.1\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!13!white}\begin{tabular}{@{}c@{}}1.7\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{6/8}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.8\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.7\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!15!white}\begin{tabular}{@{}c@{}}2.1\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{7/8}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{5/8}}\end{tabular} & \cellcolor{posgreen!6!white}\begin{tabular}{@{}c@{}}0.5\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{6/7}}\end{tabular} & \cellcolor{negred!6!white}\begin{tabular}{@{}c@{}}-0.3\%\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{4/6}}\end{tabular} & \textcolor{mutedtext}{--} & \textcolor{mutedtext}{--} & \cellcolor{posgreen!26!white}\begin{tabular}{@{}c@{}}\textbf{11.1\%}\\[-3.2pt]{\fontsize{5.5}{6.2}\selectfont\textcolor{primary!68}{8/8}}\end{tabular} \\
-\end{tabularx}
-\vspace{2pt}
-\par\noindent{\fontsize{6.4}{7.6}\selectfont\textcolor{mutedtext}{\textsuperscript{1}\,Simulated net monthly returns (6-month rebalanced target allocation; modeled with 0.50\% p.a. management fee and 20\% HWM performance fee; see Endnote 1). Sub-labels indicate positive vs. active underlying strategy sleeves ($n/N$) in each period.}}
-\end{tcolorbox}
-
-\vspace{0.50em}
 \noindent
-\begin{tcolorbox}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{\footnotesize\strut Performance \& Risk Statistics (Simulated Net)\textsuperscript{3}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3pt, bottomtitle=3pt, left=4.5pt, right=4.5pt, top=1.5pt, bottom=1.5pt, colbacktitle=primary]
-\renewcommand{\arraystretch}{1.22}
-\setlength{\tabcolsep}{2.5pt}
-\scriptsize
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l r r @{}}
-\rowcolor{primary!9!white}[0pt][0pt] \textbf{\textcolor{primary}{Metric}} & \textbf{\textcolor{primary}{Lazarus Alpha}} & \textbf{\textcolor{mutedtext}{S\&P 500}} \\
-\textbf{CAGR (Annualized)} & \textbf{17.86\%} & \textcolor{mutedtext}{11.65\%} \\
-\rowcolor{cardbg}[0pt][0pt] \textbf{Cumulative Return} & 121.26\% & \textcolor{mutedtext}{70.34\%} \\
-\textbf{Annualized Volatility} & 3.50\% & \textcolor{mutedtext}{15.61\%} \\
-\rowcolor{cardbg}[0pt][0pt] \textbf{Proxy Sharpe Ratio ($r_f=0\%$)} & \textbf{4.74} & \textcolor{mutedtext}{0.79} \\
-\textbf{Sortino / Calmar Ratio} & 15.90 / 7.55 & \textcolor{mutedtext}{1.29 / 0.58} \\
-\rowcolor{cardbg}[0pt][0pt] \textbf{Maximum Drawdown (MDD)} & \textbf{-2.37\%} & \textcolor{mutedtext}{-20.20\%} \\
-\textbf{Best / Worst Month} & 3.21\% / -1.83\% & \textcolor{mutedtext}{10.49\% / -9.21\%} \\
-\end{tabular*}
-\end{tcolorbox}\hfill
-\begin{tcolorbox}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{\footnotesize\strut Market Neutrality \& Equity Sensitivity (vs. S\&P 500)\textsuperscript{3}}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3pt, bottomtitle=3pt, left=4.5pt, right=4.5pt, top=1.5pt, bottom=1.5pt, colbacktitle=primary]
-\renewcommand{\arraystretch}{1.22}
-\setlength{\tabcolsep}{2.5pt}
-\scriptsize
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l r @{}}
-\rowcolor{primary!9!white}[0pt][0pt] \textbf{\textcolor{primary}{Indicator}} & \textbf{\textcolor{primary}{Estimate}} \\
-\textbf{Annualized OLS Alpha ($t$-stat)} & \textbf{17.15\% (10.63)} \\
-\rowcolor{cardbg}[0pt][0pt] \textbf{Equity Market Beta ($\beta_{\text{SPX}}$)} & \textbf{-0.04} \\
-\textbf{Pearson Correlation to S\&P 500} & -0.20 \\
-\rowcolor{cardbg}[0pt][0pt] \textbf{Positive Months (Hit Rate)} & \textbf{91.4\%} \\
-\textbf{Crisis Hit Rate (Pos. when SPX $<0$)} & \textbf{91.3\%} \\
-\rowcolor{cardbg}[0pt][0pt] \textbf{Upside / Downside Capture Ratio} & 0.34 / -0.42 \\
-\textbf{Simulated Track Record Length} & 58 Months \\
-\end{tabular*}
+\begin{tcolorbox}[arc=3pt, colback=white, colframe=blueaccent, boxrule=0.55pt, leftrule=2.6pt, left=7pt, right=7pt, top=4.5pt, bottom=4.5pt, before skip=0pt, after skip=0pt]
+{\fontsize{6.8}{8.2}\selectfont\bfseries\textcolor{blueaccent}{\trackedcaps{Investment Objective \& Strategy Overview}}}\\[2.5pt]
+{\fontsize{7.9}{10.2}\selectfont\textcolor{inkblack}{%
+\textbf{Ath\'en\'ee Lazarus Alpha} is an Actively Managed Certificate (AMC) managed by Ath\'en\'ee Investment SA designed to deliver consistent, uncorrelated absolute returns across equity market cycles. The portfolio allocates to a curated basket of niche, systematic, and high-turnover capacity-constrained hedge fund strategies capturing pure idiosyncratic alpha. By combining orthogonal return streams with disciplined risk governance, the Product targets a zero-beta profile balancing strong risk-adjusted compounding with rigorous drawdown mitigation.%
+}}
 \end{tcolorbox}
 
-\vspace{0.50em}
+\vspace{0.62em}
+\insttableopencenter{Simulated Historical Net Monthly Returns (\%)\textsuperscript{1}}
+{\renewcommand{\arraystretch}{1.12}%
+\setlength{\tabcolsep}{2pt}%
+\fontsize{7.8}{9.2}\selectfont
+\begin{tabularx}{\linewidth}{@{}l *{12}{>{\centering\arraybackslash}X} !{\color{hairline}\vrule width 0.5pt} >{\centering\arraybackslash}p{1.22cm}@{}}
+\tbltopstrut\hspace{2pt}\textbf{Year} & \textbf{Jan} & \textbf{Feb} & \textbf{Mar} & \textbf{Apr} & \textbf{May} & \textbf{Jun} & \textbf{Jul} & \textbf{Aug} & \textbf{Sep} & \textbf{Oct} & \textbf{Nov} & \textbf{Dec} & {\heavyfont YTD} \\
+\tblheadrule
+\hspace{2pt}{\heavyfont 2022} & \cellcolor{posgreen!16!white}\begin{tabular}{@{}c@{}}2.1\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{5/5}}\end{tabular} & \cellcolor{posgreen!11!white}\begin{tabular}{@{}c@{}}1.5\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{4/5}}\end{tabular} & \cellcolor{posgreen!25!white}\begin{tabular}{@{}c@{}}3.1\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{4/5}}\end{tabular} & \cellcolor{posgreen!19!white}\begin{tabular}{@{}c@{}}2.5\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{5/5}}\end{tabular} & \cellcolor{posgreen!12!white}\begin{tabular}{@{}c@{}}1.6\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{3/5}}\end{tabular} & \cellcolor{posgreen!10!white}\begin{tabular}{@{}c@{}}1.4\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{3/5}}\end{tabular} & \cellcolor{posgreen!12!white}\begin{tabular}{@{}c@{}}1.6\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{2/5}}\end{tabular} & \cellcolor{posgreen!18!white}\begin{tabular}{@{}c@{}}2.3\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{4/5}}\end{tabular} & \cellcolor{posgreen!14!white}\begin{tabular}{@{}c@{}}1.8\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{5/5}}\end{tabular} & \cellcolor{posgreen!15!white}\begin{tabular}{@{}c@{}}1.9\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{5/5}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}0.8\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{3/5}}\end{tabular} & \cellcolor{posgreen!23!white}\begin{tabular}{@{}c@{}}2.9\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{4/5}}\end{tabular} & \cellcolor{posgreen!30!white}\begin{tabular}{@{}c@{}}{\heavyfont 26.2\%}\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{5/5}}\end{tabular} \\ \tblrowrule
+\hspace{2pt}{\heavyfont 2023} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}0.9\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{4/5}}\end{tabular} & \cellcolor{negred!8!white}\begin{tabular}{@{}c@{}}-1.1\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{2/5}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}0.5\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{4/5}}\end{tabular} & \cellcolor{negred!14!white}\begin{tabular}{@{}c@{}}-1.8\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{2/5}}\end{tabular} & \cellcolor{posgreen!25!white}\begin{tabular}{@{}c@{}}3.2\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{4/5}}\end{tabular} & \cellcolor{posgreen!18!white}\begin{tabular}{@{}c@{}}2.4\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{4/5}}\end{tabular} & \cellcolor{posgreen!11!white}\begin{tabular}{@{}c@{}}1.5\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{4/5}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}0.9\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{4/5}}\end{tabular} & \cellcolor{posgreen!21!white}\begin{tabular}{@{}c@{}}2.7\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{3/5}}\end{tabular} & \cellcolor{posgreen!12!white}\begin{tabular}{@{}c@{}}1.5\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{4/5}}\end{tabular} & \cellcolor{negred!8!white}\begin{tabular}{@{}c@{}}-0.8\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{3/5}}\end{tabular} & \cellcolor{posgreen!14!white}\begin{tabular}{@{}c@{}}1.8\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{4/5}}\end{tabular} & \cellcolor{posgreen!30!white}\begin{tabular}{@{}c@{}}{\heavyfont 12.1\%}\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{4/5}}\end{tabular} \\ \tblrowrule
+\hspace{2pt}{\heavyfont 2024} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}0.2\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{3/5}}\end{tabular} & \cellcolor{negred!8!white}\begin{tabular}{@{}c@{}}-0.3\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{3/6}}\end{tabular} & \cellcolor{posgreen!19!white}\begin{tabular}{@{}c@{}}2.5\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{6/6}}\end{tabular} & \cellcolor{posgreen!14!white}\begin{tabular}{@{}c@{}}1.8\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{8/8}}\end{tabular} & \cellcolor{posgreen!10!white}\begin{tabular}{@{}c@{}}1.3\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{7/8}}\end{tabular} & \cellcolor{posgreen!10!white}\begin{tabular}{@{}c@{}}1.3\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{6/8}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}0.6\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{7/8}}\end{tabular} & \cellcolor{posgreen!15!white}\begin{tabular}{@{}c@{}}1.9\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{7/8}}\end{tabular} & \cellcolor{posgreen!16!white}\begin{tabular}{@{}c@{}}2.0\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{7/8}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}1.0\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{7/8}}\end{tabular} & \cellcolor{posgreen!14!white}\begin{tabular}{@{}c@{}}1.8\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{7/8}}\end{tabular} & \cellcolor{posgreen!17!white}\begin{tabular}{@{}c@{}}2.2\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{7/8}}\end{tabular} & \cellcolor{posgreen!30!white}\begin{tabular}{@{}c@{}}{\heavyfont 17.6\%}\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{8/8}}\end{tabular} \\ \tblrowrule
+\hspace{2pt}{\heavyfont 2025} & \cellcolor{posgreen!17!white}\begin{tabular}{@{}c@{}}2.2\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{8/8}}\end{tabular} & \cellcolor{posgreen!15!white}\begin{tabular}{@{}c@{}}1.9\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{7/8}}\end{tabular} & \cellcolor{posgreen!17!white}\begin{tabular}{@{}c@{}}2.1\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{8/8}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}0.5\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{5/8}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}0.9\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{7/8}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}0.6\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{6/8}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}0.9\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{6/8}}\end{tabular} & \cellcolor{posgreen!9!white}\begin{tabular}{@{}c@{}}1.2\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{7/8}}\end{tabular} & \cellcolor{posgreen!14!white}\begin{tabular}{@{}c@{}}1.8\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{6/8}}\end{tabular} & \cellcolor{posgreen!20!white}\begin{tabular}{@{}c@{}}2.5\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{8/8}}\end{tabular} & \cellcolor{posgreen!17!white}\begin{tabular}{@{}c@{}}2.2\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{8/8}}\end{tabular} & \cellcolor{posgreen!10!white}\begin{tabular}{@{}c@{}}1.4\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{7/8}}\end{tabular} & \cellcolor{posgreen!30!white}\begin{tabular}{@{}c@{}}{\heavyfont 19.6\%}\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{7/8}}\end{tabular} \\ \tblrowrule
+\hspace{2pt}{\heavyfont 2026} & \cellcolor{posgreen!20!white}\begin{tabular}{@{}c@{}}2.6\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{8/8}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}0.8\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{6/8}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}1.1\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{7/8}}\end{tabular} & \cellcolor{posgreen!13!white}\begin{tabular}{@{}c@{}}1.7\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{6/8}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}0.8\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{7/8}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}0.7\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{7/8}}\end{tabular} & \cellcolor{posgreen!16!white}\begin{tabular}{@{}c@{}}2.1\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{7/8}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}0.5\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{5/8}}\end{tabular} & \cellcolor{negred!8!white}\begin{tabular}{@{}c@{}}-0.0\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{6/8}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}0.2\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{6/8}}\end{tabular} & \cellcolor{posgreen!8!white}\begin{tabular}{@{}c@{}}0.9\%\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{6/8}}\end{tabular} & \textcolor{inkblack}{--} & \cellcolor{posgreen!30!white}\begin{tabular}{@{}c@{}}{\heavyfont 12.0\%}\\[-3.2pt]{\fontsize{5.3}{6.0}\selectfont\textcolor{inkblack}{8/8}}\end{tabular} \\
+\end{tabularx}}%
+\vspace{2.5pt}
+\par\noindent{\fontsize{6.25}{7.5}\selectfont\textcolor{inkblack}{\textsuperscript{1}\,Simulated net monthly returns (6-month rebalanced target allocation; modeled with 0.50\% p.a. management fee and 20\% HWM performance fee; see Endnote 1). Sub-labels indicate positive vs. active underlying strategy sleeves (\textit{n}/\textit{N}) in each period.}}
+\insttableclose
+
+\vspace{0.65em}
+\noindent
+\begin{minipage}[t]{0.488\textwidth}
+\insttableopen{Performance \& Risk Statistics (Simulated Net)\textsuperscript{3}}
+{\renewcommand{\arraystretch}{1.28}%
+\setlength{\tabcolsep}{4pt}%
+\fontsize{7.4}{8.8}\selectfont
+\begin{tabular*}{\linewidth}{@{\hspace{4.5pt}}l@{\extracolsep{\fill}}rr@{\hspace{4.5pt}}}
+\tbltopstrut\textbf{Metric} & \textbf{Lazarus Alpha} & \textbf{S\&P 500} \\
+\tblheadrule
+CAGR (Annualized) & \textbf{17.73\%} & 10.75\% \\ \tblrowrule
+Cumulative Return & \textbf{123.12\%} & 65.23\% \\ \tblrowrule
+Annualized Volatility & \textbf{3.47\%} & 15.58\% \\ \tblrowrule
+Proxy Sharpe Ratio (\textit{r}\textsubscript{f}\,=\,0\%) & \textbf{4.75} & 0.73 \\ \tblrowrule
+Sortino / Calmar Ratio & \textbf{16.03 / 7.49} & 1.21 / 0.53 \\ \tblrowrule
+Maximum Drawdown (MDD) & \textbf{-2.37\%} & -20.20\% \\ \tblrowrule
+Best / Worst Month & 3.21\% / -1.83\% & 10.49\% / -9.21\% \\
+\tblbotrule
+\end{tabular*}}%
+\insttableclose
+\end{minipage}\hfill
+\begin{minipage}[t]{0.488\textwidth}
+\insttableopen{Market Neutrality \& Equity Sensitivity (vs. S\&P 500)\textsuperscript{3}}
+{\renewcommand{\arraystretch}{1.28}%
+\setlength{\tabcolsep}{4pt}%
+\fontsize{7.4}{8.8}\selectfont
+\begin{tabular*}{\linewidth}{@{\hspace{4.5pt}}l@{\extracolsep{\fill}}r@{\hspace{4.5pt}}}
+\tbltopstrut\textbf{Indicator} & \textbf{Estimate} \\
+\tblheadrule
+Annualized OLS Alpha (\textit{t}-stat) & \textbf{16.98\% (10.71)} \\ \tblrowrule
+Equity Market Beta ($\beta$\textsubscript{SPX}) & \textbf{-0.04} \\ \tblrowrule
+Pearson Correlation to S\&P 500 & \textbf{-0.19} \\ \tblrowrule
+Positive Months (Hit Rate) & \textbf{91.5\%} \\ \tblrowrule
+Crisis Hit Rate (Pos. when SPX <\,0) & \textbf{91.7\%} \\ \tblrowrule
+Upside / Downside Capture Ratio & \textbf{0.34 / -0.42} \\ \tblrowrule
+Simulated Track Record Length & 59 Months \\
+\tblbotrule
+\end{tabular*}}%
+\insttableclose
+\end{minipage}
+
+\vspace{0.60em}
 \begin{center}
     \includegraphics[width=\textwidth, height=0.295\textheight, keepaspectratio]{combined_growth_worst20_sp500.pdf}
 \end{center}
@@ -163,132 +205,139 @@
 %% PAGE 2: TARGET ALLOCATION & PRODUCT KEY TERMS / SERVICE PROVIDERS
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \noindent
-\begin{minipage}[c]{0.68\textwidth}
-    {\fontsize{14}{17}\selectfont \bfseries \textcolor{primary}{Target Portfolio Allocation \& Product Terms}}\\[2pt]
-    {\footnotesize \bfseries \textcolor{accent}{Athénée Lazarus Alpha  $\vert$  ISIN: CH1591479816  $\vert$  Valoren: 159147981}}\\[2pt]
-    {\scriptsize \textcolor{mutedtext}{Dynamic Discretionary Allocation Across 8 Uncorrelated Sleeves  $\vert$  Subject to Active Rebalancing}}
+\begin{minipage}[c]{0.69\textwidth}
+    {\fontsize{14}{17}\selectfont \titlefont \textcolor{inkblack}{Target Portfolio Allocation \& Product Terms}}\\[2.2pt]
+    {\fontsize{8.3}{10}\selectfont \bfseries \textcolor{blueaccent}{Athénée Lazarus Alpha  $\vert$  ISIN: CH1591479816  $\vert$  Valoren: 159147981}}\\[2.2pt]
+    {\fontsize{7.0}{8.5}\selectfont \textcolor{inkblack}{Dynamic Discretionary Allocation Across 8 Uncorrelated Sleeves  $\vert$  Subject to Active Rebalancing}}
 \end{minipage}%
 \hfill
-\begin{minipage}[c]{0.30\textwidth}
+\begin{minipage}[c]{0.29\textwidth}
     \raggedleft
-    \includegraphics[height=0.92cm, keepaspectratio]{athenee_logo.png}\\[1.5pt]
-    {\tiny \bfseries \textcolor{goldaccent}{PORTFOLIO \& KEY TERMS}}
+    \includegraphics[height=0.88cm, keepaspectratio]{athenee_logo.png}\\[2pt]
+    {\fontsize{5.8}{7.0}\selectfont \bfseries \textcolor{blueaccent}{\trackedcaps{PORTFOLIO \& KEY TERMS}}}
 \end{minipage}
 
-\vspace{0.22em}
-\noindent{\color{goldaccent}\rule{\textwidth}{1.3pt}}
-\vspace{0.45em}
+\vspace{0.24em}
+\noindent{\color{blueaccent}\rule{\textwidth}{1.35pt}}\\[-7.2pt]
+\noindent{\color{inkblack}\rule{\textwidth}{0.35pt}}
+\vspace{0.42em}
 
 
-\begin{tcolorbox}[colback=white, colframe=primary, title=\textbf{\small\strut Target Strategy Allocation \& Sleeve Profiles}, fonttitle=\sffamily\bfseries\small, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=5pt, right=5pt, top=2.5pt, bottom=2.5pt, colbacktitle=primary]
-\renewcommand{\arraystretch}{1.22}
-\setlength{\tabcolsep}{4pt}
-\scriptsize
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{1.45cm}}
-\rowcolor{primary!9!white}
-\textbf{\textcolor{primary}{Strategy Sleeve}} & \textbf{\textcolor{primary}{Mandate \& Alpha Edge}} & \textbf{\textcolor{primary}{Target Wt.}} \\
- \textbf{Multistrategy First Loss} & Diversified multi-strategy allocation structured with a first-loss risk-transfer buffer, enhancing downside protection across uncorrelated underlying pods. & \textbf{\textcolor{accent}{23.5\%}} \\
-\rowcolor{cardbg} \textbf{FX Swap Arbitrage} & Systematic G10 and emerging-market FX swap arbitrage harvesting short-dated cross-currency funding dislocations with minimal directional beta. & \textbf{\textcolor{accent}{15.7\%}} \\
- \textbf{CFD Arbitrage} & Structural CFD pricing and financing arbitrage capturing persistent broker and exchange spread anomalies under tightly hedged market-neutral exposure. & \textbf{\textcolor{accent}{15.7\%}} \\
-\rowcolor{cardbg} \textbf{Quant Indian medium frequency} & India-focused medium-frequency quantitative multi-asset strategy (2–3 hour average holding period) operated by former proprietary desk specialists. & \textbf{\textcolor{accent}{11.8\%}} \\
- \textbf{Quant FX / Metals trading} & High-velocity quantitative trading across G10 FX and precious metals, executing multiple intraday signals with tight drawdown controls. & \textbf{\textcolor{accent}{9.8\%}} \\
-\rowcolor{cardbg} \textbf{Crypto Market Makers} & Automated multi-pair digital asset market making capturing bid-ask spreads and short-horizon order-book imbalances across major liquid venues. & \textbf{\textcolor{accent}{9.8\%}} \\
- \textbf{Discretionary Global Macro} & Discretionary global macro mandate expressing asymmetric views across rates, FX, commodities, and equity indices with active tail-risk management. & \textbf{\textcolor{accent}{9.8\%}} \\
-\rowcolor{cardbg} \textbf{Crypto Long Short Market Neutral} & Quantitative long/short market-neutral pair trading across liquid digital assets, targeting idiosyncratic relative-value dispersion with zero net beta. & \textbf{\textcolor{accent}{3.9\%}} \\
-\rowcolor{primary!6!white}
-\textbf{\textcolor{primary}{Total Model Portfolio (8 Sleeves)}} & \textcolor{mutedtext}{\textit{Illustrative target weights; subject to discretionary active rebalancing by the Investment Manager.}} & \textbf{\textcolor{primary}{100.0\%}} \\
-\end{tabularx}
-\end{tcolorbox}
+\insttableopen{Target Strategy Allocation \& Sleeve Profiles}
+{\renewcommand{\arraystretch}{1.30}%
+\setlength{\tabcolsep}{4.5pt}%
+\fontsize{7.4}{9.0}\selectfont
+\begin{tabularx}{\linewidth}{@{\hspace{4.5pt}}>{\raggedright\arraybackslash}p{4.35cm} >{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{1.45cm}@{\hspace{4.5pt}}}
+\tbltopstrut\textbf{Strategy Sleeve} & \textbf{Mandate \& Alpha Edge} & \textbf{Target Wt.} \\
+\tblheadrule
+\textbf{Multistrategy First Loss} & Diversified multi-strategy allocation structured with a first-loss risk-transfer buffer, enhancing downside protection across uncorrelated underlying pods. & \textbf{\textcolor{blueaccent}{23.5\%}} \\ \tblrowrule
+\textbf{FX Swap Arbitrage} & Systematic G10 and emerging-market FX swap arbitrage harvesting short-dated cross-currency funding dislocations with minimal directional beta. & \textbf{\textcolor{blueaccent}{15.7\%}} \\ \tblrowrule
+\textbf{CFD Arbitrage} & Structural CFD pricing and financing arbitrage capturing persistent broker and exchange spread anomalies under tightly hedged market-neutral exposure. & \textbf{\textcolor{blueaccent}{15.7\%}} \\ \tblrowrule
+\textbf{Quant Indian medium frequency} & India-focused medium-frequency quantitative multi-asset strategy (2–3 hour average holding period) operated by former proprietary desk specialists. & \textbf{\textcolor{blueaccent}{11.8\%}} \\ \tblrowrule
+\textbf{Quant FX / Metals trading} & High-velocity quantitative trading across G10 FX and precious metals, executing multiple intraday signals with tight drawdown controls. & \textbf{\textcolor{blueaccent}{9.8\%}} \\ \tblrowrule
+\textbf{Crypto Market Makers} & Automated multi-pair digital asset market making capturing bid-ask spreads and short-horizon order-book imbalances across major liquid venues. & \textbf{\textcolor{blueaccent}{9.8\%}} \\ \tblrowrule
+\textbf{Discretionary Global Macro} & Discretionary global macro mandate expressing asymmetric views across rates, FX, commodities, and equity indices with active tail-risk management. & \textbf{\textcolor{blueaccent}{9.8\%}} \\ \tblrowrule
+\textbf{Crypto Long Short Market Neutral} & Quantitative long/short market-neutral pair trading across liquid digital assets, targeting idiosyncratic relative-value dispersion with zero net beta. & \textbf{\textcolor{blueaccent}{3.9\%}} \\ \tblrowrule
+\rowcolor{softtint}
+{\heavyfont Total Model Portfolio (8 Sleeves)} & \textit{Illustrative target weights; subject to discretionary active rebalancing by the Investment Manager.} & {\heavyfont \textcolor{blueaccent}{100.0\%}} \\
+\tblbotrule
+\end{tabularx}}%
+\insttableclose
 
-\vspace{0.55em}
+\vspace{0.75em}
 
 \noindent
-\begin{tcolorbox}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{\footnotesize\strut Product Key Terms (Indicative Termsheet)}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=4.5pt, right=4.5pt, top=2pt, bottom=2pt, colbacktitle=primary]
-\renewcommand{\arraystretch}{1.26}
-\setlength{\tabcolsep}{2.5pt}
-\scriptsize
-\begin{tabularx}{\textwidth}{l >{\raggedleft\arraybackslash}X}
-\rowcolor{cardbg} \textbf{Legal Structure} & Dynamic Tracker-Certificate (SSPA Code 1300) \\
-\textbf{ISIN / Valoren} & \textbf{CH1591479816} / 159147981 \\
-\rowcolor{cardbg} \textbf{Currency / Issue Price} & USD / USD 100 \\
-\textbf{Issue Size} & Up to USD 10M (reopening clause) \\
-\rowcolor{cardbg} \textbf{Issue Date / Maturity} & 22 December 2026 / Open-ended \\
-\textbf{Offering Type} & Private Placement (Not Listed; max. 50) \\
-\rowcolor{cardbg} \textbf{Min. Trade Size} & 100 Certificates (multiples of 1 thereafter) \\
-\textbf{Lock-Up Period} & 6 months from Issue Date \\
-\rowcolor{cardbg} \textbf{Secondary Liquidity} & Quarterly (best-effort, 60-day notice, 25 bps buy/sell) \\
-\textbf{Management Fee} & 0.00\% p.a. (2027); 0.50\% p.a. (from 2028) \\
-\rowcolor{cardbg} \textbf{Running Fee} & 0.50\% p.a. \\
-\textbf{Performance Fee} & 20\% with High-Water Mark (quarterly) \\
-\end{tabularx}
-\end{tcolorbox}\hfill
-\begin{tcolorbox}[nobeforeafter, box align=top, width=0.492\textwidth, colback=white, colframe=primary, title=\textbf{\footnotesize\strut Parties, Service Providers \& Governance}, fonttitle=\sffamily\bfseries\footnotesize, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=4.5pt, right=4.5pt, top=2pt, bottom=2pt, colbacktitle=primary]
-\renewcommand{\arraystretch}{1.26}
-\setlength{\tabcolsep}{2.5pt}
-\scriptsize
-\begin{tabularx}{\textwidth}{l >{\raggedleft\arraybackslash}X}
-\rowcolor{cardbg} \textbf{Issuer} & \textbf{AIS PCC Limited} (Reg. No. 68802) \\
-\textbf{Protected Cell} & Athénée Lazarus Alpha Protected Cell \\
-\rowcolor{cardbg} \textbf{Investment Manager} & \textbf{Athénée Investment SA} \\
-\textbf{IM Supervision} & FINMA Reg. No. 1237 (SO-FIT) \\
-\rowcolor{cardbg} \textbf{IM UID / Domicile} & CHE-287.340.752 / Geneva, CH \\
-\textbf{Distributor} & Athénée Investment SA \\
-\rowcolor{cardbg} \textbf{Custodian \& Broker} & Swissquote Bank Ltd (Gland, Switzerland) \\
-\textbf{Paying Agent} & European Depositary Bank SA (Luxembourg) \\
-\rowcolor{cardbg} \textbf{Administrator} & Albecq Trust Company Limited (Guernsey) \\
-\textbf{Calculation Agent} & AIS PCC Limited (Guernsey) \\
-\rowcolor{cardbg} \textbf{Clearing / Depositary} & SIX SIS AG (Olten, Switzerland) \\
-\textbf{Governing Law} & Swiss Law / Courts of Geneva \\
-\end{tabularx}
-\end{tcolorbox}
+\begin{minipage}[t]{0.488\textwidth}
+\insttableopen{Product Key Terms (Indicative Termsheet)}
+{\renewcommand{\arraystretch}{1.30}%
+\setlength{\tabcolsep}{2pt}%
+\fontsize{7.1}{8.5}\selectfont
+\begin{tabularx}{\linewidth}{@{\hspace{2.5pt}}l >{\raggedleft\arraybackslash}X@{\hspace{2.5pt}}}
+\tbltopstrut Legal Structure & Dynamic Tracker-Certificate (SSPA Code 1300) \\ \tblrowrule
+ISIN / Valoren & \textbf{CH1591479816} / 159147981 \\ \tblrowrule
+Currency / Issue Price & USD / USD 100 \\ \tblrowrule
+Issue Size & Up to USD 10M (reopening clause) \\ \tblrowrule
+Issue Date / Maturity & 22 December 2026 / Open-ended \\ \tblrowrule
+Offering Type & Private Placement (Not Listed; max. 50) \\ \tblrowrule
+Min. Trade Size & 100 Certificates (multiples of 1 thereafter) \\ \tblrowrule
+Lock-Up Period & 6 months from Issue Date \\ \tblrowrule
+Secondary Liquidity & Quarterly (best-effort, 60-day notice, 25 bps buy/sell) \\ \tblrowrule
+Management Fee & 0.00\% p.a. (2027); 0.50\% p.a. (from 2028) \\ \tblrowrule
+Running Fee & 0.50\% p.a. \\ \tblrowrule
+Performance Fee & 20\% with High-Water Mark (quarterly) \\
+\tblbotrule
+\end{tabularx}}%
+\insttableclose
+\end{minipage}\hfill
+\begin{minipage}[t]{0.488\textwidth}
+\insttableopen{Parties, Service Providers \& Governance}
+{\renewcommand{\arraystretch}{1.30}%
+\setlength{\tabcolsep}{2pt}%
+\fontsize{7.1}{8.5}\selectfont
+\begin{tabularx}{\linewidth}{@{\hspace{2.5pt}}l >{\raggedleft\arraybackslash}X@{\hspace{2.5pt}}}
+\tbltopstrut Issuer & \textbf{AIS PCC Limited} (Reg. No. 68802) \\ \tblrowrule
+Protected Cell & Athénée Lazarus Alpha Protected Cell \\ \tblrowrule
+\tbltopstrut Investment Manager & \textbf{Athénée Investment SA} \\ \tblrowrule
+IM Supervision & FINMA Reg. No. 1237 (SO-FIT) \\ \tblrowrule
+IM UID / Domicile & CHE-287.340.752 / Geneva, CH \\ \tblrowrule
+Distributor & Athénée Investment SA \\ \tblrowrule
+Custodian \& Broker & Swissquote Bank Ltd (Gland, Switzerland) \\ \tblrowrule
+Paying Agent & European Depositary Bank SA (Luxembourg) \\ \tblrowrule
+Administrator & Albecq Trust Company Limited (Guernsey) \\ \tblrowrule
+Calculation Agent & AIS PCC Limited (Guernsey) \\ \tblrowrule
+Clearing / Depositary & SIX SIS AG (Olten, Switzerland) \\ \tblrowrule
+Governing Law & Swiss Law / Courts of Geneva \\
+\tblbotrule
+\end{tabularx}}%
+\insttableclose
+\end{minipage}
 
-\vspace{0.35em}
-\noindent{\fontsize{6.6}{8.0}\selectfont\textcolor{mutedtext}{\textit{Note: The summary above is strictly indicative and qualified in its entirety by the Base Prospectus dated 29 June 2021 and the Final Terms dated 22 December 2026. Contact: \href{mailto:arthur.dhonneur@athenee-investment.com}{arthur.dhonneur@athenee-investment.com} (Arthur Dhonneur) $\vert$ Issuer Documentation: \href{mailto:Securitization@aisfg.com}{Securitization@aisfg.com}.}}}
+\vspace{0.45em}
+\noindent{\fontsize{6.6}{8.0}\selectfont\textcolor{footertext}{\textit{Note: The summary above is strictly indicative and qualified in its entirety by the Base Prospectus dated 29 June 2021 and the Final Terms dated 22 December 2026. Contact: \href{mailto:arthur.dhonneur@athenee-investment.com}{arthur.dhonneur@athenee-investment.com} (Arthur Dhonneur) $\vert$ Issuer Documentation: \href{mailto:Securitization@aisfg.com}{Securitization@aisfg.com}.}}}
 
 \clearpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% PAGE 3: DETAILED UNDERLYING STRATEGY STATISTICS & CORRELATION MATRIX
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \noindent
-\begin{minipage}[c]{0.68\textwidth}
-    {\fontsize{14}{17}\selectfont \bfseries \textcolor{primary}{Underlying Strategy Quantitative Diagnostics}}\\[2pt]
-    {\footnotesize \bfseries \textcolor{accent}{Athénée Lazarus Alpha  $\vert$  Sleeve-Level Performance \& Correlation Structure}}\\[2pt]
-    {\scriptsize \textcolor{mutedtext}{Full Available Database History per Underlying Sleeve (Anonymized to Protect Proprietary Manager Selection)\textsuperscript{4}}}
+\begin{minipage}[c]{0.69\textwidth}
+    {\fontsize{14}{17}\selectfont \titlefont \textcolor{inkblack}{Underlying Strategy Quantitative Diagnostics}}\\[2.2pt]
+    {\fontsize{8.3}{10}\selectfont \bfseries \textcolor{blueaccent}{Athénée Lazarus Alpha  $\vert$  Sleeve-Level Performance \& Correlation Structure}}\\[2.2pt]
+    {\fontsize{7.0}{8.5}\selectfont \textcolor{inkblack}{Full Available Database History per Underlying Sleeve (Anonymized to Protect Proprietary Manager Selection)\textsuperscript{4}}}
 \end{minipage}%
 \hfill
-\begin{minipage}[c]{0.30\textwidth}
+\begin{minipage}[c]{0.29\textwidth}
     \raggedleft
-    \includegraphics[height=0.92cm, keepaspectratio]{athenee_logo.png}\\[1.5pt]
-    {\tiny \bfseries \textcolor{goldaccent}{QUANTITATIVE DIAGNOSTICS}}
+    \includegraphics[height=0.88cm, keepaspectratio]{athenee_logo.png}\\[2pt]
+    {\fontsize{5.8}{7.0}\selectfont \bfseries \textcolor{blueaccent}{\trackedcaps{QUANTITATIVE DIAGNOSTICS}}}
 \end{minipage}
 
-\vspace{0.22em}
-\noindent{\color{goldaccent}\rule{\textwidth}{1.3pt}}
-\vspace{0.45em}
+\vspace{0.24em}
+\noindent{\color{blueaccent}\rule{\textwidth}{1.35pt}}\\[-7.2pt]
+\noindent{\color{inkblack}\rule{\textwidth}{0.35pt}}
+\vspace{0.42em}
 
 
-\begin{tcolorbox}[colback=white, colframe=primary, title=\textbf{\small\strut Underlying Strategy Performance \& Risk Metrics (Full Sleeve History)\textsuperscript{4}}, fonttitle=\sffamily\bfseries\small, arc=4pt, boxrule=0.8pt, toptitle=3.5pt, bottomtitle=3.5pt, left=4pt, right=4pt, top=3pt, bottom=3pt, colbacktitle=primary]
-\renewcommand{\arraystretch}{1.32}
-\setlength{\tabcolsep}{4.5pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{l r r r r r r r r r r r r}
-\toprule
-\textbf{Strategy Sleeve} & \textbf{CAGR} & \textbf{\shortstack[r]{Ann.\\Vol}} & \textbf{\shortstack[r]{Proxy\\Sharpe}} & \textbf{MDD} & \textbf{Calmar} & \textbf{\shortstack[r]{Pos.\\Mos}} & \textbf{\shortstack[r]{Up\\Cap.}} & \textbf{\shortstack[r]{Down\\Cap.}} & \textbf{\shortstack[r]{Alpha\\(t-stat)}} & \textbf{Beta} & \textbf{\shortstack[r]{Corr\\SPX}} & \textbf{\shortstack[r]{N\\Mos}} \\
-\midrule
- \textbf{Quant FX} & 30.78\% & 18.84\% & 1.53 & -26.03\% & 1.18 & 68.1\% & 0.66 & -0.65 & 30.91\% (4.99) & -0.14 & -0.11 & 119 \\
-\rowcolor{cardbg} \textbf{Quant Indian} & 24.51\% & 7.22\% & 3.10 & -2.20\% & 11.15 & 83.1\% & 0.42 & -0.70 & 23.87\% (7.91) & -0.11 & -0.22 & 71 \\
- \textbf{FX Swap Arbitrage} & 29.21\% & 2.01\% & 12.89 & 0.00\% & -- & 100.0\% & 0.64 & -1.07 & 26.21\% (19.88) & -0.02 & -0.12 & 32 \\
-\rowcolor{cardbg} \textbf{CFD Arbitrage} & 23.64\% & 1.19\% & 17.93 & 0.00\% & -- & 100.0\% & 0.53 & -0.87 & 21.27\% (25.66) & 0.01 & 0.09 & 30 \\
- \textbf{Crypto Market Making} & 24.24\% & 5.21\% & 4.23 & 0.00\% & -- & 97.1\% & 0.56 & -0.83 & 21.47\% (6.34) & 0.03 & 0.08 & 34 \\
-\rowcolor{cardbg} \textbf{Crypto Long Short Market Neutral} & 44.94\% & 44.00\% & 1.07 & -30.91\% & 1.45 & 59.4\% & 1.01 & -1.13 & 44.83\% (2.28) & 0.17 & 0.06 & 64 \\
- \textbf{Discretionary Global Macro} & 21.17\% & 16.59\% & 1.25 & -17.92\% & 1.18 & 62.7\% & 0.42 & -0.54 & 22.33\% (3.04) & -0.10 & -0.10 & 67 \\
-\rowcolor{cardbg} \textbf{Multistrategy First Loss} & 13.40\% & 2.23\% & 5.67 & 0.00\% & -- & 100.0\% & 0.27 & -0.33 & 12.79\% (13.08) & -0.01 & -0.07 & 67 \\
-\bottomrule
-\end{tabular}%
-}
-\end{tcolorbox}
+\insttableopen{Underlying Strategy Performance \& Risk Metrics (Full Sleeve History)\textsuperscript{4}}
+{\renewcommand{\arraystretch}{1.36}%
+\setlength{\tabcolsep}{2.6pt}%
+\fontsize{6.9}{8.3}\selectfont
+\begin{tabular*}{\linewidth}{@{\hspace{4.5pt}}l@{\extracolsep{\fill}}r r r r r r r r r r r r@{\hspace{4.5pt}}}
+\tbltopstrut\textbf{Strategy Sleeve} & \textbf{CAGR} & \textbf{\shortstack[r]{Ann.\\Vol}} & \textbf{\shortstack[r]{Proxy\\Sharpe}} & \textbf{MDD} & \textbf{Calmar} & \textbf{\shortstack[r]{Pos.\\Mos}} & \textbf{\shortstack[r]{Up\\Cap.}} & \textbf{\shortstack[r]{Down\\Cap.}} & \textbf{\shortstack[r]{Alpha\\(t-stat)}} & \textbf{Beta} & \textbf{\shortstack[r]{Corr\\SPX}} & \textbf{\shortstack[r]{N\\Mos}} \\
+\tblheadrule
+\textbf{Quant FX} & 30.78\% & 18.84\% & 1.53 & -26.03\% & 1.18 & 68.1\% & 0.66 & -0.65 & 30.91\% (4.99) & -0.14 & -0.11 & 119 \\ \tblrowrule
+\textbf{Quant Indian} & 24.51\% & 7.22\% & 3.10 & -2.20\% & 11.15 & 83.1\% & 0.42 & -0.70 & 23.87\% (7.91) & -0.11 & -0.22 & 71 \\ \tblrowrule
+\textbf{FX Swap Arbitrage} & 29.21\% & 2.01\% & 12.89 & 0.00\% & -- & 100.0\% & 0.64 & -1.07 & 26.21\% (19.88) & -0.02 & -0.12 & 32 \\ \tblrowrule
+\textbf{CFD Arbitrage} & 23.36\% & 1.27\% & 16.74 & 0.00\% & -- & 100.0\% & 0.53 & -0.85 & 20.95\% (25.38) & 0.02 & 0.16 & 32 \\ \tblrowrule
+\textbf{Crypto Market Making} & 24.24\% & 5.21\% & 4.23 & 0.00\% & -- & 97.1\% & 0.56 & -0.83 & 21.47\% (6.34) & 0.03 & 0.08 & 34 \\ \tblrowrule
+\textbf{Crypto Long Short Market Neutral} & 44.94\% & 44.00\% & 1.07 & -30.91\% & 1.45 & 59.4\% & 1.01 & -1.13 & 44.83\% (2.28) & 0.17 & 0.06 & 64 \\ \tblrowrule
+\textbf{Discretionary Global Macro} & 19.75\% & 16.49\% & 1.18 & -17.92\% & 1.10 & 62.9\% & 0.42 & -0.49 & 20.83\% (2.93) & -0.09 & -0.09 & 70 \\ \tblrowrule
+\textbf{Multistrategy First Loss} & 13.40\% & 2.23\% & 5.67 & 0.00\% & -- & 100.0\% & 0.27 & -0.33 & 12.79\% (13.08) & -0.01 & -0.07 & 67 \\
+\tblbotrule
+\end{tabular*}}%
+\insttableclose
 
-\vspace{0.75em}
+\vspace{0.9em}
 \begin{center}
     \includegraphics[width=0.94\textwidth, height=0.49\textheight, keepaspectratio]{correlation.pdf}
 \end{center}
@@ -298,27 +347,28 @@
 %% PAGE 4: CRISIS STRESS-TESTING & ANNUAL CALENDAR-YEAR ATTRIBUTION
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \noindent
-\begin{minipage}[c]{0.68\textwidth}
-    {\fontsize{14}{17}\selectfont \bfseries \textcolor{primary}{Crisis Stress-Testing \& Calendar-Year Attribution}}\\[2pt]
-    {\footnotesize \bfseries \textcolor{accent}{Athénée Lazarus Alpha  $\vert$  Downside Protection \& Annual Sleeve Dispersion}}\\[2pt]
-    {\scriptsize \textcolor{mutedtext}{Analysis Window: Jan 2022 – Oct 2026  $\vert$  Benchmark: S\&P 500}}
+\begin{minipage}[c]{0.69\textwidth}
+    {\fontsize{14}{17}\selectfont \titlefont \textcolor{inkblack}{Crisis Stress-Testing \& Calendar-Year Attribution}}\\[2.2pt]
+    {\fontsize{8.3}{10}\selectfont \bfseries \textcolor{blueaccent}{Athénée Lazarus Alpha  $\vert$  Downside Protection \& Annual Sleeve Dispersion}}\\[2.2pt]
+    {\fontsize{7.0}{8.5}\selectfont \textcolor{inkblack}{Analysis Window: Jan 2022 – Nov 2026  $\vert$  Benchmark: S\&P 500}}
 \end{minipage}%
 \hfill
-\begin{minipage}[c]{0.30\textwidth}
+\begin{minipage}[c]{0.29\textwidth}
     \raggedleft
-    \includegraphics[height=0.92cm, keepaspectratio]{athenee_logo.png}\\[1.5pt]
-    {\tiny \bfseries \textcolor{goldaccent}{STRESS TESTING \& ATTRIBUTION}}
+    \includegraphics[height=0.88cm, keepaspectratio]{athenee_logo.png}\\[2pt]
+    {\fontsize{5.8}{7.0}\selectfont \bfseries \textcolor{blueaccent}{\trackedcaps{STRESS TESTING \& ATTRIBUTION}}}
 \end{minipage}
 
-\vspace{0.22em}
-\noindent{\color{goldaccent}\rule{\textwidth}{1.3pt}}
-\vspace{0.45em}
+\vspace{0.24em}
+\noindent{\color{blueaccent}\rule{\textwidth}{1.35pt}}\\[-7.2pt]
+\noindent{\color{inkblack}\rule{\textwidth}{0.35pt}}
+\vspace{0.42em}
 
 
 \begin{center}
     \includegraphics[width=0.98\textwidth, height=0.395\textheight, keepaspectratio]{worst_sp500_months.pdf}
 
-    \vspace{0.8em}
+    \vspace{0.85em}
 
     \includegraphics[width=0.98\textwidth, height=0.395\textheight, keepaspectratio]{yearly_returns_all_funds.pdf}
 \end{center}
@@ -328,31 +378,32 @@
 %% PAGE 5: PORTFOLIO CONSTRUCTION & MARKET-NEUTRALITY DIAGNOSTICS
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \noindent
-\begin{minipage}[c]{0.68\textwidth}
-    {\fontsize{14}{17}\selectfont \bfseries \textcolor{primary}{Portfolio Construction \& Market-Neutrality Diagnostics}}\\[2pt]
-    {\footnotesize \bfseries \textcolor{accent}{Athénée Lazarus Alpha  $\vert$  Rebalancing Sensitivity, Breadth Persistence \& OLS Regression}}\\[2pt]
-    {\scriptsize \textcolor{mutedtext}{Analysis Window: Jan 2022 – Oct 2026  $\vert$  Primary Model: 6-Month Rebalanced Target Allocation}}
+\begin{minipage}[c]{0.69\textwidth}
+    {\fontsize{14}{17}\selectfont \titlefont \textcolor{inkblack}{Portfolio Construction \& Market-Neutrality Diagnostics}}\\[2.2pt]
+    {\fontsize{8.3}{10}\selectfont \bfseries \textcolor{blueaccent}{Athénée Lazarus Alpha  $\vert$  Rebalancing Sensitivity, Breadth Persistence \& OLS Regression}}\\[2.2pt]
+    {\fontsize{7.0}{8.5}\selectfont \textcolor{inkblack}{Analysis Window: Jan 2022 – Nov 2026  $\vert$  Primary Model: 6-Month Rebalanced Target Allocation}}
 \end{minipage}%
 \hfill
-\begin{minipage}[c]{0.30\textwidth}
+\begin{minipage}[c]{0.29\textwidth}
     \raggedleft
-    \includegraphics[height=0.92cm, keepaspectratio]{athenee_logo.png}\\[1.5pt]
-    {\tiny \bfseries \textcolor{goldaccent}{METHODOLOGY APPENDIX}}
+    \includegraphics[height=0.88cm, keepaspectratio]{athenee_logo.png}\\[2pt]
+    {\fontsize{5.8}{7.0}\selectfont \bfseries \textcolor{blueaccent}{\trackedcaps{METHODOLOGY APPENDIX}}}
 \end{minipage}
 
-\vspace{0.22em}
-\noindent{\color{goldaccent}\rule{\textwidth}{1.3pt}}
-\vspace{0.45em}
+\vspace{0.24em}
+\noindent{\color{blueaccent}\rule{\textwidth}{1.35pt}}\\[-7.2pt]
+\noindent{\color{inkblack}\rule{\textwidth}{0.35pt}}
+\vspace{0.42em}
 
 
 \begin{center}
     \includegraphics[width=0.97\textwidth, height=0.255\textheight, keepaspectratio]{4_strategies_growth.pdf}
 
-    \vspace{0.5em}
+    \vspace{0.55em}
 
     \includegraphics[width=0.97\textwidth, height=0.265\textheight, keepaspectratio]{monthly_sign_transitions.pdf}
 
-    \vspace{0.5em}
+    \vspace{0.55em}
 
     \includegraphics[width=0.97\textwidth, height=0.255\textheight, keepaspectratio]{scatter_6_month_reb_initial_alloc_vs_sp500.pdf}
 \end{center}
@@ -362,31 +413,32 @@
 %% FINAL PAGE: IMPORTANT DISCLOSURES, RISK FACTORS & LEGAL NOTICE
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \noindent
-\begin{minipage}[c]{0.68\textwidth}
-    {\fontsize{14}{17}\selectfont \bfseries \textcolor{primary}{Important Disclosures, Risk Factors \& Legal Notice}}\\[2pt]
-    {\footnotesize \bfseries \textcolor{accent}{Athénée Lazarus Alpha AMC (SSPA 1300)  $\vert$  ISIN: CH1591479816  $\vert$  Valoren: 159147981}}\\[2pt]
-    {\scriptsize \textcolor{mutedtext}{Marketing Material (Art. 68 FinSA)  $\vert$  As of Oct 2026  $\vert$  Strictly Confidential — Qualified Investors Only}}
+\begin{minipage}[c]{0.69\textwidth}
+    {\fontsize{14}{17}\selectfont \titlefont \textcolor{inkblack}{Important Disclosures, Risk Factors \& Legal Notice}}\\[2.2pt]
+    {\fontsize{8.3}{10}\selectfont \bfseries \textcolor{blueaccent}{Athénée Lazarus Alpha AMC (SSPA 1300)  $\vert$  ISIN: CH1591479816  $\vert$  Valoren: 159147981}}\\[2.2pt]
+    {\fontsize{7.0}{8.5}\selectfont \textcolor{inkblack}{Marketing Material (Art. 68 FinSA)  $\vert$  As of Nov 2026  $\vert$  Strictly Confidential — Qualified Investors Only}}
 \end{minipage}%
 \hfill
-\begin{minipage}[c]{0.30\textwidth}
+\begin{minipage}[c]{0.29\textwidth}
     \raggedleft
-    \includegraphics[height=0.92cm, keepaspectratio]{athenee_logo.png}\\[1.5pt]
-    {\tiny \bfseries \textcolor{goldaccent}{IMPORTANT LEGAL DISCLOSURES}}
+    \includegraphics[height=0.88cm, keepaspectratio]{athenee_logo.png}\\[2pt]
+    {\fontsize{5.8}{7.0}\selectfont \bfseries \textcolor{blueaccent}{\trackedcaps{IMPORTANT LEGAL DISCLOSURES}}}
 \end{minipage}
 
-\vspace{0.22em}
-\noindent{\color{goldaccent}\rule{\textwidth}{1.3pt}}
-\vspace{0.45em}
+\vspace{0.24em}
+\noindent{\color{blueaccent}\rule{\textwidth}{1.35pt}}\\[-7.2pt]
+\noindent{\color{inkblack}\rule{\textwidth}{0.35pt}}
+\vspace{0.42em}
 
 
-\begin{tcolorbox}[colback=cardbg, colframe=accent, boxrule=0.7pt, leftrule=3pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
-\fontsize{6.8}{8.2}\selectfont\textcolor{primary}{%
+\begin{tcolorbox}[arc=3pt, colback=softtint, colframe=blueaccent, boxrule=0.60pt, left=6.5pt, right=6.5pt, top=4.5pt, bottom=4.5pt, before skip=0pt, after skip=0pt]
+\fontsize{6.7}{8.1}\selectfont\textcolor{inkblack}{%
 \textbf{IMPORTANT — MARKETING MATERIAL — NOT AN OFFER OR PROSPECTUS:} THIS DOCUMENT QUALIFIES AS MARKETING MATERIAL / ADVERTISING WITHIN THE MEANING OF ART. 68 OF THE SWISS FINANCIAL SERVICES ACT (\textbf{FinSA / FIDLEG}). IT DOES \textbf{NOT} CONSTITUTE A PROSPECTUS, A KEY INFORMATION DOCUMENT (KID), AN OFFER TO SELL, OR THE SOLICITATION OF AN OFFER TO BUY UNITS OR INTERESTS IN \textbf{ATH\'EN\'EE LAZARUS ALPHA} (ISIN: CH1591479816 / VALOREN: 159147981, THE ``\textbf{PRODUCT}'') OR ANY OTHER FINANCIAL INSTRUMENT. ANY INVESTMENT MAY BE MADE SOLELY ON THE BASIS OF THE OFFICIAL ISSUING DOCUMENTATION, COMPRISING THE BASE PROSPECTUS DATED 29 June 2021, THE FINAL TERMS DATED 22 December 2026 (AS AMENDED), AND THE ARTICLES OF INCORPORATION OF \textbf{AIS PCC LIMITED} (TOGETHER, THE ``\textbf{ISSUING DOCUMENTATION}''), WHICH ARE AVAILABLE FREE OF CHARGE FROM THE ISSUER (\href{mailto:Securitization@aisfg.com}{Securitization@aisfg.com}) OR THE INVESTMENT MANAGER. IN THE EVENT OF ANY DISCREPANCY BETWEEN THIS DOCUMENT AND THE ISSUING DOCUMENTATION, THE ISSUING DOCUMENTATION SHALL PREVAIL.%
 }
 \end{tcolorbox}
 
-\vspace{0.35em}
-{\fontsize{6.85}{8.25}\selectfont\color{primary}
+\vspace{0.42em}
+{\fontsize{6.8}{8.2}\selectfont\color{inkblack}
 \textbf{1. Product Structure, Issuer \& Regulatory Status (Non-CISA / Non-Supervised Issuer).}
 The Product is an Actively Managed Certificate (\textbf{AMC}; Dynamic Tracker-Certificate, SSPA Code 1300) structured as a limited-recourse debt obligation linked synthetically to a notional, actively managed multi-strategy basket of underlying hedge fund sleeves and cash. \textbf{AMCs do not constitute collective investment schemes within the meaning of the Swiss Federal Act on Collective Investment Schemes (CISA / KAG) and are therefore neither governed by CISA nor subject to authorization or supervision by the Swiss Financial Market Supervisory Authority (FINMA).} Accordingly, holders of the Product do not benefit from the specific investor protections provided under CISA and bear full issuer/cell counterparty risk. The Issuer, \textbf{AIS PCC Limited} (Registration No. 68802), was incorporated on 15 February 2021 as a protected cell company limited by shares under the laws of Guernsey (registered office: Suite 6, Provident House, Havilland Street, St. Peter Port, GY1 2QE Guernsey). Under Guernsey law, each cell (including the \textit{Athénée Lazarus Alpha Protected Cell}) is a legally segregated protected cell of assets and liabilities. \textbf{IMPORTANT: AIS PCC Limited and its cells are neither licensed nor registered in Guernsey by the Guernsey Financial Services Commission (GFSC), nor supervised by FINMA or any other Swiss supervisory authority, and neither the GFSC nor FINMA has reviewed or approved the Product or this document.}
 
@@ -415,12 +467,13 @@ References to the S\&P 500 Index (``SPX'') are included strictly for information
 The Product is distributed strictly by way of \textbf{private placement} and may not be issued to more than \textbf{50 investors}; public distribution is strictly prohibited. \textbf{Switzerland:} In and from Switzerland, the Product may be offered or sold exclusively to \textbf{Institutional and Professional Clients} under FinSA and \textbf{Qualified Investors} pursuant to Art. 10 para. 3 and 3ter CISA. \textbf{Restricted Jurisdictions:} Neither this document nor the Product may be offered, sold, distributed, or subscribed in or to persons located in or residents/nationals of: the \textbf{United States of America (including U.S. Persons)}, \textbf{United Kingdom}, \textbf{Canada}, \textbf{Cayman Islands}, \textbf{Guernsey}, \textbf{Russian Federation}, \textbf{Belarus}, \textbf{Ukraine}, \textbf{Iran}, \textbf{North Korea}, \textbf{Syria}, \textbf{Myanmar}, \textbf{Venezuela}, \textbf{Yemen}, Albania, Barbados, Cambodia, Colombia, Haiti, Jamaica, Nicaragua, Pakistan, Vanuatu, \textbf{all African countries except Mauritius and South Africa}, \textbf{all Commonwealth of Independent States (CIS) countries}, or any person, entity, or jurisdiction subject to sanctions imposed by \textbf{OFAC}, the \textbf{UN Security Council}, the \textbf{European Union}, \textbf{UK HMT}, \textbf{Guernsey}, or \textbf{Swiss SECO}. \textbf{Governing Law \& Jurisdiction:} Swiss law (excluding PILA and CISG); exclusive place of jurisdiction is the Courts of Geneva, Switzerland.\par
 }
 
-\vspace{0.45em}
-\begin{tcolorbox}[colback=white, colframe=cardborder, title=\textbf{\scriptsize\strut Endnotes \& Quantitative Methodology}, fonttitle=\sffamily\bfseries\scriptsize\color{primary}, arc=3pt, boxrule=0.7pt, toptitle=2.5pt, bottomtitle=2.5pt, left=6pt, right=6pt, top=3pt, bottom=3pt, colbacktitle=cardbg]
-{\fontsize{6.4}{7.6}\selectfont\color{primary}
-\begin{enumerate}[leftmargin=1.2em, itemsep=1.2pt, topsep=0pt, parsep=0pt]
+\vspace{0.50em}
+\begin{tcolorbox}[arc=3.5pt, colback=white, colframe=blueaccent, boxrule=0.55pt, left=6.5pt, right=6.5pt, top=4.5pt, bottom=4.5pt, before skip=0pt, after skip=0pt]
+{\fontsize{6.7}{8.0}\selectfont\bfseries\textcolor{blueaccent}{\trackedcaps{Endnotes \& Quantitative Methodology}}}\\[3pt]
+{\fontsize{6.35}{7.6}\selectfont\color{inkblack}
+\begin{enumerate}[leftmargin=1.2em, itemsep=1.3pt, topsep=0pt, parsep=0pt]
     \item \textbf{Simulated Net Returns \& Fee Schedule:} Backtested monthly returns reflect 6-month rebalancing to initial target allocations across available underlying sleeves (reweighted pro-rata to 100\% where historical track records start later), simulated using a modeled 0.50\% p.a. management fee and 20\% performance fee above a High-Water Mark. Official Termsheet AMC fees: Management Fee 0.00\% p.a. (2027); 0.50\% p.a. (from 2028); Running Fee 0.50\% p.a.; Performance Fee 20\% with High-Water Mark (quarterly); plus underlying broker/custody fees.
-    \item \textbf{Breadth Indicators ($n/N$):} Sub-labels in the monthly matrix denote the count of underlying strategy sleeves posting positive returns ($n$) out of total active sleeves with reported data ($N$) during that month or calendar year.
+    \item \textbf{Breadth Indicators (\textit{n}/\textit{N}):} Sub-labels in the monthly matrix denote the count of underlying strategy sleeves posting positive returns (\textit{n}) out of total active sleeves with reported data (\textit{N}) during that month or calendar year.
     \item \textbf{Statistical Definitions:} CAGR is geometric annualized return $(\prod(1+r_t))^{12/T}-1$; Ann. Vol is $\hat{\sigma}_m\sqrt{12}$; Proxy Sharpe assumes $r_f = 0\%$ ($\bar{r}_{\text{ann}} / \sigma_{\text{ann}}$); Sortino uses downside deviation below 0\%; MDD is peak-to-trough compounded drawdown; Calmar is $\text{CAGR}/|\text{MDD}|$. OLS Alpha ($\alpha_{\text{ann}} = 12\alpha_m$) and Beta ($\beta$) are estimated against monthly S\&P 500 returns.
     \item \textbf{Benchmark \& Underlying Sleeve Data:} Strategy-level metrics on Page 3 cover each sleeve's full available history in the Ath\'en\'ee database (with documented target leverage/financing adjustments where applicable); portfolio-level simulations reflect the common analysis window shown on Page 1.
 \end{enumerate}\par

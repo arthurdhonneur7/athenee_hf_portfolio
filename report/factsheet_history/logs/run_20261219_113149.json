@@ -1,0 +1,86 @@
+{
+  "run_timestamp": "20261219_113149",
+  "generated_at": "19 Dec 2026 11:31",
+  "product": {
+    "name": "Athénée Lazarus Alpha",
+    "isin": "CH1591479816",
+    "valoren": "159147981",
+    "issuer": "AIS PCC Limited (Reg. No. 68802, Guernsey)",
+    "investment_manager": "Athénée Investment SA"
+  },
+  "data_window": "Jan 2022 – Oct 2026",
+  "data_as_of": "Oct 2026",
+  "fee_model": {
+    "apply_fees": true,
+    "management_fee_annual": 0.005,
+    "performance_fee": 0.2
+  },
+  "allocations_usd_m": {
+    "vadantia": 0.25,
+    "26_miles": 0.3,
+    "h3im": 0.4,
+    "north_fork_fund": 0.4,
+    "counterpoint": 0.25,
+    "eltican": 0.1,
+    "hypernova": 0.25,
+    "falcon_multistrat": 0.6
+  },
+  "allocations_weight_pct": {
+    "vadantia": 9.8,
+    "26_miles": 11.76,
+    "h3im": 15.69,
+    "north_fork_fund": 15.69,
+    "counterpoint": 9.8,
+    "eltican": 3.92,
+    "hypernova": 9.8,
+    "falcon_multistrat": 23.53
+  },
+  "strategy_stats": {
+    "CAGR": "17.86%",
+    "Cum Return": "121.26%",
+    "Std": "3.50%",
+    "Proxy Sharpe": "4.74",
+    "Sortino": "15.90",
+    "MDD": "-2.37%",
+    "Calmar": "7.55",
+    "Pos Months": "91.4%",
+    "Best Month": "3.21%",
+    "Worst Month": "-1.83%",
+    "Crisis Hit Rate": "91.3%",
+    "Up Capture": "0.34",
+    "Down Capture": "-0.42",
+    "Alpha": "17.15%",
+    "Alpha t-stat": "10.63",
+    "Alpha (t-stat)": "17.15% (10.63)",
+    "Beta": "-0.04",
+    "Corr SP500": "-0.20",
+    "N Months": 58
+  },
+  "benchmark_sp500_stats": {
+    "CAGR": "11.65%",
+    "Cum Return": "70.34%",
+    "Std": "15.61%",
+    "Proxy Sharpe": "0.79",
+    "Sortino": "1.29",
+    "MDD": "-20.20%",
+    "Calmar": "0.58",
+    "Pos Months": "60.3%",
+    "Best Month": "10.49%",
+    "Worst Month": "-9.21%",
+    "Crisis Hit Rate": "0.0%",
+    "Up Capture": "1.00",
+    "Down Capture": "1.00",
+    "Alpha": "0.00%",
+    "Alpha t-stat": "3.30",
+    "Alpha (t-stat)": "0.00% (3.30)",
+    "Beta": "1.00",
+    "Corr SP500": "1.00",
+    "N Months": 58
+  },
+  "files": {
+    "latest_factsheet": "latest/Athenee_Lazarus_Alpha_Factsheet.pdf",
+    "latest_one_pager": "latest/Athenee_Lazarus_Alpha_Factsheet_OnePager.pdf",
+    "archived_factsheet": "history/factsheet/Athenee_Lazarus_Alpha_Factsheet_20261219_113149.pdf",
+    "archived_one_pager": "history/one_pager/Athenee_Lazarus_Alpha_Factsheet_OnePager_20261219_113149.pdf"
+  }
+}
