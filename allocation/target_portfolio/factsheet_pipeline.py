@@ -207,6 +207,7 @@ DEFAULT_FUND_QUALIFICATIONS: Dict[str, str] = {
     "quantstream": "Quant Commodity Volatility",
     "m1": "Digital Asset Carry Trade",
     "vadantia": "Quant FX & Precious Metals",
+    "enko": "African Sovereign Fixed Income",
     "arr": "Quantamental Equity Trading",
     "r_squared": "Dividend & Index Futures Arbitrage",
     "shiprock": "Distressed Corporate Credit",
@@ -220,6 +221,7 @@ DEFAULT_FUND_QUALIFICATIONS: Dict[str, str] = {
     "counterpoint": "Crypto Multi-Pair Market Making",
     "hypernova": "Discretionary Global Macro",
     "eltican": "Crypto Long/Short Market Neutral",
+    "eltican_2x": "Crypto Long/Short Market Neutral (2x)",
     "qlumina_dubai": "Systematic Alpha Sleeve 1",
     "qlumina_miami": "Systematic Alpha Sleeve 2",
     "qlumina_zurich": "Systematic Alpha Sleeve 3",
@@ -233,6 +235,7 @@ DEFAULT_FUND_SHORT_NAMES: Dict[str, str] = {
     "quantstream": "Quant Comm. Vol",
     "m1": "Crypto Carry",
     "vadantia": "Quant FX & Metals",
+    "enko": "African Sov. FI",
     "arr": "Equity Trading",
     "r_squared": "Futures Arb",
     "shiprock": "Distressed Debt",
@@ -246,6 +249,7 @@ DEFAULT_FUND_SHORT_NAMES: Dict[str, str] = {
     "counterpoint": "Crypto Market Making",
     "hypernova": "Discretionary Macro",
     "eltican": "Crypto L/S MN",
+    "eltican_2x": "Crypto L/S MN (2x)",
     "qlumina_dubai": "Systematic 1",
     "qlumina_miami": "Systematic 2",
     "qlumina_zurich": "Systematic 3",
@@ -315,6 +319,26 @@ DEFAULT_FUND_DESCRIPTIONS: Dict[str, str] = {
     "eltican": (
         "Quantitative long/short market-neutral pair trading across liquid digital assets, "
         "targeting idiosyncratic relative-value dispersion with zero net beta."
+    ),
+    "eltican_2x": (
+        "Levered (2x) quantitative long/short market-neutral pair trading across liquid "
+        "digital assets, targeting idiosyncratic relative-value dispersion with zero net beta."
+    ),
+    "qlumina_dubai": (
+        "Systematic multi-signal quantitative alpha sleeve operating across liquid global "
+        "futures and FX markets with strict risk-parity volatility targeting."
+    ),
+    "qlumina_miami": (
+        "Systematic short-to-medium horizon quantitative alpha sleeve exploiting cross-market "
+        "microstructure and statistical mean-reversion inefficiencies."
+    ),
+    "qlumina_zurich": (
+        "Systematic market-neutral quantitative pod combining orthogonal statistical signals "
+        "with disciplined drawdown and factor-exposure controls."
+    ),
+    "qlumina_kiruna": (
+        "Systematic absolute-return quantitative sleeve capturing persistent cross-asset "
+        "dispersion with low correlation to traditional risk premia."
     ),
     "hypernova": (
         "Discretionary global macro mandate expressing asymmetric views across rates, "
@@ -2496,84 +2520,92 @@ def generate_all_factsheets(
 
 
 # ---------------------------------------------------------------------------
-# Standalone Portfolio Runner (mirrors target_pflio.ipynb exact parameters)
+# Portfolio Construction, Missing-Data & Fee Engine (Single Source of Truth)
 # ---------------------------------------------------------------------------
-def run_standalone(
-    data_path: Path = DEFAULT_DATA_PATH,
-    start_date: str = "2022-01-01",
-    cutoff_date: str = "2026-10-01",
-    apply_fees: bool = True,
+def apply_fees(
+    gross_returns: pd.Series,
+    mgt_fee_annual: float = 0.005,
+    perf_fee: float = 0.20,
+) -> pd.Series:
+    """Apply monthly management fee and High-Water-Mark performance fee to gross returns."""
+    mgt_fee_monthly = mgt_fee_annual / 12.0
+    net_returns = []
+    hwm = 1.0
+    current_nav = 1.0
+
+    for ret in gross_returns:
+        if pd.isna(ret):
+            net_returns.append(np.nan)
+            continue
+        nav_before_fees = current_nav * (1.0 + ret)
+        nav_after_mgt = nav_before_fees * (1.0 - mgt_fee_monthly)
+        if nav_after_mgt > hwm:
+            nav_after_all = nav_after_mgt - (nav_after_mgt - hwm) * perf_fee
+            hwm = nav_after_all
+        else:
+            nav_after_all = nav_after_mgt
+        net_returns.append((nav_after_all / current_nav) - 1.0)
+        current_nav = nav_after_all
+
+    return pd.Series(net_returns, index=gross_returns.index)
+
+
+def construct_portfolios(
+    df_funds: pd.DataFrame,
+    allocations: Dict[str, float],
+    apply_fees_flag: bool = True,
     management_fee_annual: float = 0.005,
     performance_fee: float = 0.20,
-    theme: str = "swiss_blue",
-    table_frame: str = "open",
-    show_breadth_sublabels: bool = True,
-    prefer_xelatex: bool = True,
-    copy_to_drive: bool = True,
+    strict: bool = False,
 ) -> Dict[str, Any]:
-    """Run the full target portfolio estimation and factsheet build standalone without Jupyter."""
-    df = pd.read_csv(data_path, parse_dates=["date"]).set_index("date")
-    df.index = pd.to_datetime(df.index)
+    """
+    Construct the four target portfolios with dynamic 100% pro-rata recomposition across
+    available sleeves whenever historical track records start later or have missing months:
+      1. Monthly Equal Weight
+      2. Drifting Initial Alloc
+      3. Monthly Reb Initial Alloc
+      4. 6-Month Reb Initial Alloc
 
-    funds = [
-        "vadantia",
-        "26_miles",
-        "smithson",
-        "north_fork_fund",
-        "sam_capital",
-        "h3im",
-        "counterpoint",
-        "eltican",
-        "hypernova",
-        "qlumina_dubai",
-        "qlumina_miami",
-        "qlumina_zurich",
-        "qlumina_kiruna",
-        "zavara",
-        "falcon_multistrat",
-    ]
-    cols_to_keep = [c for c in funds + ["sp500"] if c in df.columns]
+    Returns both gross (`gross_portfolios_df`) and active net/gross (`all_portfolios_df`)
+    DataFrames, plus aligned weights and active 6-month weight history.
+    """
+    missing_cols = [k for k in allocations if k not in df_funds.columns]
+    if missing_cols:
+        msg = f"Allocated fund(s) not found in dataset and excluded: {missing_cols}"
+        if strict:
+            raise KeyError(msg)
+        print(f"[WARNING] {msg}")
 
-    n_smithson = 2
-    df["smithson"] = (df["smithson"] * n_smithson - (n_smithson - 1) * 0.04 / 12) * 0.65
-    df["26_miles"] *= 0.7
-    df["counterpoint"] *= 0.7
-    df["sam_capital"] = df["sam_capital"] * 4 - 3 * 0.04 / 12
-    df["zavara"] = df["zavara"] * 2.5 - 1.5 * 0.04 / 12
-    df["eltican"] = df["eltican"] * 2 - 1 * 0.04 / 12
+    alloc_s = pd.Series(
+        {k: float(v) for k, v in allocations.items() if k in df_funds.columns},
+        dtype=float,
+    )
+    if alloc_s.empty or alloc_s.sum() <= 0:
+        raise ValueError("No valid positive allocations matched columns in df_funds.")
 
-    df = df[cols_to_keep]
-    df_full = df.copy()
-    df_win = df[(df.index >= pd.to_datetime(start_date)) & (df.index <= pd.to_datetime(cutoff_date))]
+    df_funds_alloc = df_funds[alloc_s.index].dropna(how="all")
+    w_init = alloc_s / alloc_s.sum()
 
-    allocations = {
-        "vadantia": 0.25,
-        "26_miles": 0.30,
-        "h3im": 0.40,
-        "north_fork_fund": 0.40,
-        "counterpoint": 0.25,
-        "eltican": 0.10,
-        "hypernova": 0.25,
-        "falcon_multistrat": 0.60,
-    }
+    # 1. Monthly Equal Weight (recomposed to 100% across available allocated funds)
+    eq_gross = df_funds_alloc.mean(axis=1)
 
-    df_funds_full = df_full[funds].dropna(how="all")
-    df_funds = df_win[funds].dropna(how="all")
-    alloc_s = pd.Series(allocations)
-    alloc_s = alloc_s[alloc_s.index.isin(df_funds.columns)]
-    df_funds_alloc = df_funds[alloc_s.index]
-
-    eq_ret = df_funds_alloc.mean(axis=1)
+    # Dynamic target weights recomposed to 100% across available funds each month
     active_w = df_funds_alloc.notna().mul(alloc_s, axis=1)
-    active_w = active_w.div(active_w.sum(axis=1).replace(0, np.nan), axis=0).where(df_funds_alloc.notna())
-    monthly_reb_ret = (df_funds_alloc * active_w).sum(axis=1, min_count=1)
+    active_w = active_w.div(active_w.sum(axis=1).replace(0, np.nan), axis=0)
+    active_w = active_w.where(df_funds_alloc.notna())
 
+    # 2. Monthly Rebalanced Initial Allocation
+    monthly_reb_gross = (df_funds_alloc * active_w).sum(axis=1, min_count=1)
+
+    # 3. Drifting Initial Allocation
     cum_r = (1.0 + df_funds_alloc.fillna(0.0)).cumprod()
     w_drift = cum_r.shift(1).fillna(1.0).mul(alloc_s, axis=1).where(df_funds_alloc.notna())
     w_drift = w_drift.div(w_drift.sum(axis=1).replace(0, np.nan), axis=0)
-    drifting_ret = (df_funds_alloc * w_drift).sum(axis=1, min_count=1)
+    drifting_gross = (df_funds_alloc * w_drift).sum(axis=1, min_count=1)
 
-    returns_6m = []
+    # 4. 6-Month Rebalanced Initial Allocation
+    returns_6m: List[float] = []
+    weights_6m_hist: List[pd.Series] = []
     cw = active_w.iloc[0].copy()
     for i in range(len(df_funds_alloc)):
         avail = df_funds_alloc.notna().iloc[i]
@@ -2585,7 +2617,10 @@ def run_standalone(
             cw_act = active_w.iloc[i].copy()
         else:
             cw_act = pd.Series(np.nan, index=alloc_s.index)
+
+        weights_6m_hist.append(cw_act)
         returns_6m.append((df_funds_alloc.iloc[i] * cw_act).sum(min_count=1))
+
         if i + 1 < len(df_funds_alloc):
             if (i + 1) % 6 == 0:
                 cw = active_w.iloc[i + 1].copy()
@@ -2593,44 +2628,302 @@ def run_standalone(
                 drifted = cw_act * (1.0 + df_funds_alloc.iloc[i].fillna(0.0))
                 d_sum = drifted.sum()
                 cw = (drifted / d_sum) if (pd.notna(d_sum) and d_sum > 0) else active_w.iloc[i + 1].copy()
-    returns_6m_s = pd.Series(returns_6m, index=df_funds_alloc.index)
 
-    def _apply_fees(gross: pd.Series) -> pd.Series:
-        mgt_m = management_fee_annual / 12.0
-        net = []
-        hwm = 1.0
-        nav = 1.0
-        for r in gross:
-            nav_pre = nav * (1.0 + r)
-            nav_mgt = nav_pre * (1.0 - mgt_m)
-            if nav_mgt > hwm:
-                nav_net = nav_mgt - (nav_mgt - hwm) * performance_fee
-                hwm = nav_net
-            else:
-                nav_net = nav_mgt
-            net.append(nav_net / nav - 1.0)
-            nav = nav_net
-        return pd.Series(net, index=gross.index)
+    returns_6m_gross = pd.Series(returns_6m, index=df_funds_alloc.index)
+    weights_6m_df = pd.DataFrame(weights_6m_hist, index=df_funds_alloc.index)
 
-    if apply_fees:
-        eq_ret = _apply_fees(eq_ret)
-        drifting_ret = _apply_fees(drifting_ret)
-        monthly_reb_ret = _apply_fees(monthly_reb_ret)
-        returns_6m_s = _apply_fees(returns_6m_s)
-
-    all_portfolios_df = pd.DataFrame(
+    gross_portfolios_df = pd.DataFrame(
         {
-            "Monthly Equal Weight": eq_ret,
-            "Drifting Initial Alloc": drifting_ret,
-            "Monthly Reb Initial Alloc": monthly_reb_ret,
-            "6-Month Reb Initial Alloc": returns_6m_s,
+            "Monthly Equal Weight": eq_gross,
+            "Drifting Initial Alloc": drifting_gross,
+            "Monthly Reb Initial Alloc": monthly_reb_gross,
+            "6-Month Reb Initial Alloc": returns_6m_gross,
         }
     ).dropna()
 
+    if apply_fees_flag:
+        all_portfolios_df = gross_portfolios_df.apply(
+            lambda col: apply_fees(col, management_fee_annual, performance_fee)
+        )
+    else:
+        all_portfolios_df = gross_portfolios_df.copy()
+
+    return {
+        "allocations_s": alloc_s,
+        "w_init": w_init,
+        "df_funds_alloc": df_funds_alloc,
+        "weights_6m_df": weights_6m_df,
+        "gross_portfolios_df": gross_portfolios_df,
+        "all_portfolios_df": all_portfolios_df,
+        "missing_cols": missing_cols,
+    }
+
+
+def summarize_missing_data(
+    df_full: pd.DataFrame,
+    df_funds_alloc: pd.DataFrame,
+    weights_6m_df: pd.DataFrame,
+    allocations_s: pd.Series,
+    fund_qualifications: Optional[Dict[str, str]] = None,
+) -> Dict[str, pd.DataFrame]:
+    """
+    Produce concise allocation & missing-data diagnostics:
+      - `allocation_overview`: per-manager weight, strategy label, date coverage & window gaps
+      - `missing_by_year`: yearly count and names of selected funds with missing months
+      - `missing_months`: month-level recomposition audit verifying 6M weights sum to 100%
+    """
+    w_init = allocations_s / allocations_s.sum()
+    n_window = len(df_funds_alloc)
+
+    overview_rows = []
+    for f in allocations_s.index:
+        s_full = df_full[f].dropna() if f in df_full.columns else pd.Series(dtype=float)
+        s_win = df_funds_alloc[f]
+        n_obs = int(s_win.notna().sum())
+        overview_rows.append(
+            {
+                "Manager": f,
+                "Strategy": resolve_strategy_label(f, fund_qualifications, DEFAULT_FUND_QUALIFICATIONS),
+                "Target (M USD)": round(float(allocations_s[f]), 3),
+                "Weight (%)": round(float(w_init[f]) * 100.0, 2),
+                "First Month": s_full.index.min().strftime("%Y-%m") if len(s_full) else "N/A",
+                "Last Month": s_full.index.max().strftime("%Y-%m") if len(s_full) else "N/A",
+                "Window Obs": f"{n_obs}/{n_window}",
+                "Missing Months": int(n_window - n_obs),
+            }
+        )
+    allocation_overview = (
+        pd.DataFrame(overview_rows)
+        .sort_values("Weight (%)", ascending=False)
+        .reset_index(drop=True)
+    )
+
+    year_rows = []
+    for year in sorted(df_funds_alloc.index.year.unique()):
+        yr_data = df_funds_alloc.loc[df_funds_alloc.index.year == year]
+        miss_mask = yr_data.isna().any(axis=0)
+        n_miss = int(miss_mask.sum())
+        year_rows.append(
+            {
+                "Year": int(year),
+                "Selected Funds": len(allocations_s),
+                "Funds w/ Missing": n_miss,
+                "Missing Fund Names": ", ".join(miss_mask[miss_mask].index) if n_miss > 0 else "None",
+            }
+        )
+    missing_by_year = pd.DataFrame(year_rows).set_index("Year")
+
+    month_rows = []
+    for dt, row in df_funds_alloc.iterrows():
+        missing = row[row.isna()].index.tolist()
+        if missing:
+            month_rows.append(
+                {
+                    "Month": dt.strftime("%Y-%m"),
+                    "Active Funds": f"{int(row.notna().sum())}/{len(allocations_s)}",
+                    "6M Reb Weight Sum (%)": round(float(weights_6m_df.loc[dt].sum()) * 100.0, 2),
+                    "Missing Funds": ", ".join(missing),
+                }
+            )
+    missing_months = pd.DataFrame(month_rows)
+
+    return {
+        "allocation_overview": allocation_overview,
+        "missing_by_year": missing_by_year,
+        "missing_months": missing_months,
+    }
+
+
+def analyze_annual_fees(
+    gross_returns: pd.Series,
+    mgt_fee_annual: float = 0.005,
+    perf_fee: float = 0.20,
+    initial_capital: float = 1_000_000.0,
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Compute exact monthly and calendar-year fee breakdown from GROSS portfolio returns
+    (management fee accrued monthly; performance fee charged above High-Water Mark).
+    """
+    gross_clean = gross_returns.dropna().copy()
+    mgt_fee_monthly = mgt_fee_annual / 12.0
+    rows = []
+    hwm = 1.0
+    nav = 1.0
+
+    for dt, r_gross in gross_clean.items():
+        nav_pre = nav * (1.0 + r_gross)
+        mgt_amt = nav_pre * mgt_fee_monthly
+        nav_mgt = nav_pre - mgt_amt
+        if nav_mgt > hwm:
+            perf_amt = (nav_mgt - hwm) * perf_fee
+            nav_net = nav_mgt - perf_amt
+            hwm = nav_net
+        else:
+            perf_amt = 0.0
+            nav_net = nav_mgt
+        r_net = (nav_net / nav) - 1.0
+        rows.append(
+            {
+                "Date": dt,
+                "Gross_Return": r_gross,
+                "Net_Return": r_net,
+                "Mgt_Fee_USD": mgt_amt * initial_capital,
+                "Perf_Fee_USD": perf_amt * initial_capital,
+                "Total_Fee_USD": (mgt_amt + perf_amt) * initial_capital,
+                "NAV_after_fees": nav_net,
+            }
+        )
+        nav = nav_net
+
+    monthly_df = pd.DataFrame(rows).set_index("Date")
+    monthly_df["Year"] = monthly_df.index.year
+
+    yearly_rows = []
+    start_cap = float(initial_capital)
+    for year, grp in monthly_df.groupby("Year"):
+        mgt_usd = float(grp["Mgt_Fee_USD"].sum())
+        perf_usd = float(grp["Perf_Fee_USD"].sum())
+        tot_usd = float(grp["Total_Fee_USD"].sum())
+        end_cap = float(grp["NAV_after_fees"].iloc[-1]) * initial_capital
+        gross_yr = float((1.0 + grp["Gross_Return"]).prod() - 1.0) * 100.0
+        net_yr = float((1.0 + grp["Net_Return"]).prod() - 1.0) * 100.0
+        yearly_rows.append(
+            {
+                "Year": str(int(year)),
+                "Starting Capital (USD)": start_cap,
+                "Ending Capital (USD)": end_cap,
+                "Gross Return (%)": gross_yr,
+                "Net Return (%)": net_yr,
+                "Mgt Fee (USD)": mgt_usd,
+                "Perf Fee (USD)": perf_usd,
+                "50% Perf Fee (USD)": perf_usd * 0.50,
+                "70% Perf Fee (USD)": perf_usd * 0.70,
+                "Total Fee (USD)": tot_usd,
+                "Total Fee (%)": (tot_usd / start_cap) * 100.0,
+            }
+        )
+        start_cap = end_cap
+
+    # Cumulative total row across full sample
+    tot_mgt = float(monthly_df["Mgt_Fee_USD"].sum())
+    tot_perf = float(monthly_df["Perf_Fee_USD"].sum())
+    tot_all = float(monthly_df["Total_Fee_USD"].sum())
+    cum_gross = float((1.0 + monthly_df["Gross_Return"]).prod() - 1.0) * 100.0
+    cum_net = float((1.0 + monthly_df["Net_Return"]).prod() - 1.0) * 100.0
+    final_cap = float(monthly_df["NAV_after_fees"].iloc[-1]) * initial_capital
+    yearly_rows.append(
+        {
+            "Year": "Total",
+            "Starting Capital (USD)": float(initial_capital),
+            "Ending Capital (USD)": final_cap,
+            "Gross Return (%)": cum_gross,
+            "Net Return (%)": cum_net,
+            "Mgt Fee (USD)": tot_mgt,
+            "Perf Fee (USD)": tot_perf,
+            "50% Perf Fee (USD)": tot_perf * 0.50,
+            "70% Perf Fee (USD)": tot_perf * 0.70,
+            "Total Fee (USD)": tot_all,
+            "Total Fee (%)": (tot_all / initial_capital) * 100.0,
+        }
+    )
+
+    yearly_summary_df = pd.DataFrame(yearly_rows).set_index("Year")
+    return yearly_summary_df, monthly_df
+
+
+def summarize_portfolios(
+    all_portfolios_df: pd.DataFrame,
+    sp500: pd.Series,
+) -> pd.DataFrame:
+    """Compact summary table comparing all constructed portfolios against the S&P 500."""
+    sp500_clean = sp500.dropna()
+    common_idx = all_portfolios_df.index.intersection(sp500_clean.index)
+    cols_keep = [
+        "CAGR",
+        "Std",
+        "Proxy Sharpe",
+        "MDD",
+        "Calmar",
+        "Pos Months",
+        "Crisis Hit Rate",
+        "Alpha (t-stat)",
+        "Beta",
+        "Corr SP500",
+    ]
+    rows = []
+    names = []
+    for col in all_portfolios_df.columns:
+        fmt = format_stats_dict(compute_stats_raw(all_portfolios_df[col].loc[common_idx], sp500_clean))
+        rows.append({k: fmt.get(k, "--") for k in cols_keep})
+        names.append(col)
+    fmt_spx = format_stats_dict(compute_stats_raw(sp500_clean.loc[common_idx], sp500_clean))
+    rows.append({k: fmt_spx.get(k, "--") for k in cols_keep})
+    names.append("S&P 500")
+    return pd.DataFrame(rows, index=names)
+
+
+# ---------------------------------------------------------------------------
+# Standalone Portfolio Runner (mirrors target_pflio.ipynb exact parameters)
+# ---------------------------------------------------------------------------
+def run_standalone(
+    data_path: Path = DEFAULT_DATA_PATH,
+    start_date: str = "2022-01-01",
+    cutoff_date: str = "2026-11-01",
+    apply_fees: bool = True,
+    management_fee_annual: float = 0.005,
+    performance_fee: float = 0.20,
+    theme: str = "swiss_blue",
+    table_frame: str = "rounded",
+    show_breadth_sublabels: bool = True,
+    prefer_xelatex: bool = True,
+    copy_to_drive: bool = True,
+) -> Dict[str, Any]:
+    """Run the full target portfolio estimation and factsheet build standalone without Jupyter."""
+    df = pd.read_csv(data_path, parse_dates=["date"]).set_index("date")
+    df.index = pd.to_datetime(df.index)
+
+    allocations = {
+        "vadantia": 0.25,
+        "26_miles": 0.30,
+        "h3im": 0.40,
+        "north_fork_fund": 0.40,
+        "counterpoint": 0.25,
+        "eltican": 0.10,
+        "hypernova": 0.25,
+        "falcon_multistrat": 0.60,
+    }
+    funds = list(allocations.keys())
+    cols_to_keep = [c for c in funds + ["sp500"] if c in df.columns]
+
+    if "smithson" in df.columns:
+        n_smithson = 2
+        df["smithson"] = (df["smithson"] * n_smithson - (n_smithson - 1) * 0.04 / 12) * 0.65
+    if "26_miles" in df.columns:
+        df["26_miles"] *= 0.7
+    if "counterpoint" in df.columns:
+        df["counterpoint"] = df["counterpoint"] * 0.8 - 0.02 / 12
+    if "sam_capital" in df.columns:
+        df["sam_capital"] = df["sam_capital"] * 4 - 3 * 0.04 / 12
+
+    df = df[cols_to_keep]
+    df_full = df.copy()
+    df_win = df[(df.index >= pd.to_datetime(start_date)) & (df.index <= pd.to_datetime(cutoff_date))]
+
+    df_funds_full = df_full[[f for f in funds if f in df_full.columns]].dropna(how="all")
+    df_funds = df_win[[f for f in funds if f in df_win.columns]].dropna(how="all")
+
+    port = construct_portfolios(
+        df_funds=df_funds,
+        allocations=allocations,
+        apply_fees_flag=apply_fees,
+        management_fee_annual=management_fee_annual,
+        performance_fee=performance_fee,
+    )
+
     return generate_all_factsheets(
         df_funds_full=df_funds_full,
-        df_funds_alloc=df_funds_alloc,
-        all_portfolios_df=all_portfolios_df,
+        df_funds_alloc=port["df_funds_alloc"],
+        all_portfolios_df=port["all_portfolios_df"],
         sp500=df_full["sp500"].dropna(),
         allocations=allocations,
         apply_fees=apply_fees,
